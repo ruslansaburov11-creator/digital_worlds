@@ -1,0 +1,67 @@
+.telegram-section {
+  padding: 80px 0;
+}
+
+.telegram-card {
+  position: relative;
+  text-align: center;
+  padding: 116px 40px 80px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.015);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.telegram-glow {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(139, 61, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.telegram-orb {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.telegram-card h2 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+  max-width: 560px;
+}
+
+.telegram-card p {
+  position: relative;
+  z-index: 1;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.telegram-card .btn {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 700px) {
+  .telegram-card {
+    padding: 56px 24px;
+  }
+}

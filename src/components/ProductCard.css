@@ -1,0 +1,124 @@
+.product-card-reveal {
+  height: 100%;
+}
+
+.product-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --glow-x: 50%;
+  --glow-y: 0%;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px 26px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.015);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.25s var(--ease-out), border-color 0.4s ease, box-shadow 0.4s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--glow-x) var(--glow-y), rgba(139, 61, 255, 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.product-card:hover {
+  border-color: rgba(181, 108, 255, 0.4);
+  background: rgba(139, 61, 255, 0.05);
+  box-shadow: 0 24px 60px rgba(6, 2, 12, 0.6), 0 0 40px rgba(139, 61, 255, 0.12);
+}
+
+.product-card:hover::before {
+  opacity: 1;
+}
+
+.product-card.featured {
+  border-color: rgba(181, 108, 255, 0.5);
+}
+
+.product-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #08050d;
+  background: linear-gradient(120deg, #b56cff, #f5f3f8);
+  padding: 6px 12px;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.product-card-body {
+  margin-top: 12px;
+  flex: 1;
+}
+
+.product-card-body h3 {
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+
+.product-card-body p {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.product-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(245, 243, 248, 0.08);
+}
+
+.product-price {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.product-price-current {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.product-price-original {
+  font-size: 13px;
+  color: var(--muted-dim);
+  text-decoration: line-through;
+}
+
+.product-price-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.product-price-currency {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.product-card .btn {
+  padding: 11px 20px;
+  font-size: 13px;
+}

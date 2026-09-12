@@ -1,0 +1,38 @@
+.telegram-star {
+  filter: drop-shadow(0 0 14px rgba(139, 61, 255, 0.55));
+  animation: telegramStarPulse 3.6s ease-in-out infinite;
+}
+
+.telegram-star-spark {
+  animation: telegramStarTwinkle 2.2s ease-in-out infinite;
+  transform-origin: 36px 11px;
+}
+
+@keyframes telegramStarPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes telegramStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .telegram-star,
+  .telegram-star-spark {
+    animation: none !important;
+  }
+}

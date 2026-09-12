@@ -1,0 +1,260 @@
+.pv {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Planner: floating column grid */
+.pv-planner {
+  gap: 8px;
+}
+
+.pv-planner-col {
+  width: 10px;
+  height: 70px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(181, 108, 255, 0.85), rgba(139, 61, 255, 0.15));
+  animation: plannerFloat 3.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes plannerFloat {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Habits: orbiting dots */
+.pv-habits-orbit {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border: 1px dashed rgba(245, 243, 248, 0.18);
+  border-radius: 50%;
+  animation: spin 14s linear infinite;
+}
+
+.pv-habits-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple-bright);
+  box-shadow: 0 0 10px var(--purple-bright);
+  top: 50%;
+  left: 50%;
+  transform-origin: -37px 0;
+  animation: habitsPulse 2.4s ease-in-out infinite;
+}
+
+.pv-habits-dot:nth-child(1) { transform: rotate(0deg) translateX(37px); }
+.pv-habits-dot:nth-child(2) { transform: rotate(45deg) translateX(37px); }
+.pv-habits-dot:nth-child(3) { transform: rotate(90deg) translateX(37px); }
+.pv-habits-dot:nth-child(4) { transform: rotate(135deg) translateX(37px); }
+.pv-habits-dot:nth-child(5) { transform: rotate(180deg) translateX(37px); }
+.pv-habits-dot:nth-child(6) { transform: rotate(225deg) translateX(37px); }
+.pv-habits-dot:nth-child(7) { transform: rotate(270deg) translateX(37px); }
+.pv-habits-dot:nth-child(8) { transform: rotate(315deg) translateX(37px); }
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes habitsPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Tasks: floating blocks */
+.pv-tasks {
+  align-items: flex-start;
+}
+
+.pv-tasks-block {
+  position: absolute;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 61, 255, 0.35);
+  background: rgba(139, 61, 255, 0.1);
+  animation: taskDrift 4.5s ease-in-out infinite;
+}
+
+.pv-tasks-block.b1 {
+  width: 90px;
+  height: 26px;
+  top: 20px;
+  left: 10px;
+  animation-delay: 0s;
+}
+
+.pv-tasks-block.b2 {
+  width: 70px;
+  height: 26px;
+  top: 56px;
+  left: 45px;
+  border-color: rgba(181, 108, 255, 0.5);
+  background: rgba(181, 108, 255, 0.14);
+  animation-delay: 0.6s;
+}
+
+.pv-tasks-block.b3 {
+  width: 55px;
+  height: 26px;
+  top: 90px;
+  left: 20px;
+  animation-delay: 1.2s;
+}
+
+@keyframes taskDrift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Finance: line graph */
+.pv-finance-graph {
+  width: 100%;
+  height: 80px;
+}
+
+.pv-graph-line {
+  animation: graphPulse 2.4s ease-in-out infinite;
+}
+
+.pv-graph-dot {
+  filter: drop-shadow(0 0 4px var(--purple-bright));
+}
+
+@keyframes graphPulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Bundle: a mosaic of the four product motifs, unified in one row */
+.pv-bundle {
+  height: 130px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pv-bundle-tile {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(139, 61, 255, 0.25);
+  background: rgba(139, 61, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pv-bundle-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 32px;
+}
+
+.pv-bundle-bars span {
+  width: 5px;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(181, 108, 255, 0.9), rgba(139, 61, 255, 0.15));
+  animation: plannerFloat 3.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.pv-bundle-orbit-mini {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 1px dashed rgba(245, 243, 248, 0.22);
+  border-radius: 50%;
+  animation: spin 10s linear infinite;
+}
+
+.pv-bundle-orbit-mini span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--purple-bright);
+  box-shadow: 0 0 8px var(--purple-bright);
+  top: 50%;
+  left: 50%;
+  animation: habitsPulse 2.4s ease-in-out infinite;
+}
+
+.pv-bundle-orbit-mini span:nth-child(1) { transform: rotate(0deg) translateX(17px); }
+.pv-bundle-orbit-mini span:nth-child(2) { transform: rotate(90deg) translateX(17px); }
+.pv-bundle-orbit-mini span:nth-child(3) { transform: rotate(180deg) translateX(17px); }
+.pv-bundle-orbit-mini span:nth-child(4) { transform: rotate(270deg) translateX(17px); }
+
+.pv-bundle-blocks-mini {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.pv-bundle-blocks-mini span {
+  position: absolute;
+  border-radius: 6px;
+  border: 1px solid rgba(139, 61, 255, 0.35);
+  background: rgba(139, 61, 255, 0.14);
+  animation: taskDrift 4.5s ease-in-out infinite;
+}
+
+.pv-bundle-blocks-mini .bb1 {
+  width: 34px;
+  height: 13px;
+  top: 2px;
+  left: 3px;
+}
+
+.pv-bundle-blocks-mini .bb2 {
+  width: 26px;
+  height: 13px;
+  bottom: 2px;
+  right: 3px;
+  border-color: rgba(181, 108, 255, 0.5);
+  background: rgba(181, 108, 255, 0.16);
+  animation-delay: 0.6s;
+}
+
+.pv-bundle-graph-mini {
+  width: 44px;
+  height: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,26 @@
+:root {
+  --bg: #030006;
+  --bg-secondary: #08050d;
+  --card: #0b0712;
+  --card-border: rgba(139, 61, 255, 0.16);
+  --white: #f5f3f8;
+  --muted: #96909f;
+  --muted-dim: #5f5a68;
+  --purple: #8b3dff;
+  --purple-bright: #b56cff;
+  --purple-deep: #3b146f;
+  --glow: rgba(139, 61, 255, 0.45);
+  --glow-soft: rgba(139, 61, 255, 0.18);
+  --ring: rgba(245, 243, 248, 0.85);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+
+  --container: 1280px;
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

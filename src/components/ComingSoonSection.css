@@ -1,0 +1,85 @@
+.coming-soon-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.7fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.coming-soon-grid h2 {
+  font-size: clamp(28px, 3.8vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 16px 0 20px;
+}
+
+.coming-soon-grid p {
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 440px;
+  margin-bottom: 32px;
+}
+
+.coming-soon-visual {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coming-soon-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 61, 255, 0.22);
+}
+
+.coming-soon-orbit-ring.r1 {
+  inset: 0;
+  animation: spin 20s linear infinite;
+  border-style: dashed;
+}
+
+.coming-soon-orbit-ring.r2 {
+  inset: 15%;
+  animation: spin 14s linear infinite reverse;
+}
+
+.coming-soon-lock {
+  position: relative;
+  z-index: 1;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--purple-bright);
+  background: radial-gradient(circle, rgba(139, 61, 255, 0.16), transparent 70%);
+  border: 1px solid rgba(139, 61, 255, 0.35);
+  box-shadow: 0 0 40px rgba(139, 61, 255, 0.25);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .coming-soon-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .coming-soon-grid p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon-orbit-ring {
+    animation: none !important;
+  }
+}
