@@ -4,6 +4,8 @@ export const siteConfig = {
   shortName: "RV",
   handle: "@digital_worlds_architect",
   telegramUrl: "https://t.me/DigitalWorldsru",
+  // Where free-resource email submissions are forwarded (Zapier / Make / Google Sheets webhook, etc.)
+  leadWebhookUrl: "https://script.google.com/macros/s/AKfycbw1rT17PQzmxlLVj8f7jzCKvIjkvELJxq0-PRElFDzjKGYZauNr8g8vk6TTQAzSo9Ha/exec",
 
   nav: [
     { label: "Продукты", href: "#products" },
@@ -22,12 +24,15 @@ export const siteConfig = {
     primaryCta: { label: "Смотреть продукты", href: "#products" },
     secondaryCta: { label: "Мои услуги", href: "#services" },
     tertiaryCta: { label: "Telegram", href: "#telegram" },
+    // short product anchor shown under the description
+    anchor: "Life Dashboard — система для привычек, задач, планирования и финансов.",
   },
 
   products: {
-    eyebrow: "DIGITAL PRODUCTS",
-    title: "Инструменты для порядка,\nфокуса и контроля.",
-    description: "Инструменты для порядка, фокуса и контроля.",
+    eyebrow: "LIFE DASHBOARD",
+    title: "Шесть модулей.\nОдна система.",
+    description:
+      "Привычки, задачи, день, неделя, финансы и аналитика — шесть модулей одной системы. Бери по отдельности или сразу всё.",
   },
 
   services: {
@@ -40,15 +45,15 @@ export const siteConfig = {
     eyebrow: "ABOUT ME",
     title: "Ruslan Vale",
     description:
-      "Entrepreneur. Рассказываю про AI-инструменты простым языком: контент, автоматизация и digital-бизнес — без лишнего шума.",
+      "Создаю цифровые продукты и экспериментирую с AI. Показываю инструменты, автоматизацию и digital-бизнес без лишнего шума.",
     image: "/images/character.png",
   },
 
   telegram: {
     eyebrow: "TELEGRAM",
-    title: "Больше идей — в Telegram",
+    title: "Закулисье проектов — в Telegram",
     description:
-      "Разбираю цифровые инструменты, AI, создание продуктов, работу с контентом и развитие digital-проектов.",
+      "AI, цифровые продукты, эксперименты и то, как я собираю всё это на практике.",
     cta: "Перейти в Telegram →",
   },
 

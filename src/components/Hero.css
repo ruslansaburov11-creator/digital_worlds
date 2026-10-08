@@ -142,11 +142,43 @@
   margin-bottom: 36px;
 }
 
+.hero-anchor {
+  display: block;
+  max-width: 420px;
+  margin: -14px 0 32px;
+  padding-left: 14px;
+  border-left: 2px solid var(--purple-bright);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--white);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.hero-anchor:hover {
+  color: var(--purple-bright);
+}
+
 .hero-ctas {
   display: flex;
   align-items: center;
   gap: 18px;
   flex-wrap: wrap;
+}
+
+/* "Telegram" under the description: an outlined violet pill, like its neighbours but with the accent */
+.hero-ctas .btn-ghost {
+  padding: 15px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 61, 255, 0.5);
+  background: rgba(139, 61, 255, 0.08);
+  gap: 8px;
+}
+
+.hero-ctas .btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: rgba(181, 108, 255, 0.8);
+  background: rgba(139, 61, 255, 0.16);
+  box-shadow: 0 0 28px rgba(139, 61, 255, 0.35);
 }
 
 .hero-scroll-cue {

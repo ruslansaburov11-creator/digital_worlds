@@ -1,0 +1,129 @@
+/* The artwork's own box: same cover-fit as .hero-character-image, so children sit in picture coordinates */
+.hero-art-layer {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.hero-art {
+  --py: 0.5; /* object-position y of the artwork */
+  position: absolute;
+  width: max(100cqw, calc(100cqh * 1.5));
+  height: max(100cqh, calc(100cqw / 1.5));
+  left: 50%;
+  top: calc(100cqh * var(--py));
+  transform: translate(-50%, calc(var(--py) * -100%));
+}
+
+/* orb centre in the picture: (766, 783) of 1536 x 1024 */
+.orb-cloud {
+  position: absolute;
+  left: 49.87%;
+  top: 76.46%;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- violet cloud behind the orb ---------- */
+.orb-cloud {
+  width: 52.08%; /* 800px of 1536 */
+  aspect-ratio: 1;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 27%, #000 31%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, transparent 27%, #000 31%, #000 66%, transparent 100%);
+}
+
+.orb-cloud img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.orb-cloud-spin {
+  opacity: 0.9 !important;
+  animation: cloudTurn 70s linear infinite, cloudBreathe 6s ease-in-out infinite;
+}
+
+.orb-cloud-flow {
+  animation: cloudFlow 7s ease-out infinite;
+}
+
+.orb-cloud-flow.b {
+  animation-delay: -3.5s;
+}
+
+@keyframes cloudTurn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes cloudBreathe {
+  0%,
+  100% {
+    filter: brightness(0.85);
+  }
+  50% {
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes cloudFlow {
+  0% {
+    scale: 1;
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    scale: 1.32;
+    opacity: 0;
+  }
+}
+
+/* ---------- live plasma inside the artwork's own glass orb (transparent canvas) ---------- */
+.orb-sphere {
+  position: absolute;
+  left: 49.9%;
+  top: 76.5%;
+  width: 14.6%; /* the sphere, 224px of 1536 */
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.orb-sphere canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* only while the hero is on screen */
+.hero[data-paused="true"] .orb-cloud *,
+.hero[data-paused="true"] .hero-orb-glow {
+  animation-play-state: paused;
+}
+
+/* phones: the artwork is anchored 30% from the top */
+@media (max-width: 760px) {
+  .hero-art {
+    --py: 0.3;
+  }
+
+  .orb-cloud-flow.b {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-cloud * {
+    animation: none !important;
+  }
+
+  .orb-cloud-flow {
+    opacity: 0;
+  }
+}

@@ -14,9 +14,9 @@ export function Products() {
         <ScrollReveal className="section-heading">
           <span className="eyebrow">{siteConfig.products.eyebrow}</span>
           <h2>
-            Инструменты для порядка,
+            Шесть модулей.
             <br />
-            фокуса и <span className="accent">контроля</span>
+            Одна <span className="accent">система</span>
           </h2>
           <p>{siteConfig.products.description}</p>
         </ScrollReveal>

@@ -11,8 +11,8 @@ export function About() {
           <h2>{siteConfig.about.title}</h2>
           <span className="about-handle">{siteConfig.handle}</span>
           <p>{siteConfig.about.description}</p>
-          <a href={siteConfig.telegramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Написать в Telegram
+          <a href="/free/digital-map" className="btn btn-primary">
+            Получить Digital Map →
           </a>
         </ScrollReveal>
       </div>

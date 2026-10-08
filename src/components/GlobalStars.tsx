@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import "./GlobalStars.css";
 
 const SPREAD = 2400;
@@ -45,6 +46,30 @@ function generateShootingStars(count: number): ShootingStar[] {
 // cosmic atmosphere going past the hero without repeating the WebGL scene
 // (which stays where the immersive parallax/orb interaction actually matters).
 export function GlobalStars() {
+  const root = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  // very light parallax: the three star layers drift at slightly different speeds while scrolling
+  // (--sy feeds the layer transforms in GlobalStars.css). One passive, rAF-throttled listener.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || reducedMotion) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      el.style.setProperty("--sy", String(Math.round(window.scrollY)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [reducedMotion]);
+
   const small = useMemo(() => generateShadows(160), []);
   const smallB = useMemo(() => generateShadows(160), []);
   const medium = useMemo(() => generateShadows(70), []);
@@ -53,7 +78,7 @@ export function GlobalStars() {
   const shootingStars = useMemo(() => generateShootingStars(3), []);
 
   return (
-    <div className="global-stars" aria-hidden="true">
+    <div ref={root} className="global-stars" aria-hidden="true">
       <span className="star-layer star-small" style={{ boxShadow: small }} />
       <span className="star-layer star-small star-small-b" style={{ boxShadow: smallB }} />
       <span className="star-layer star-medium" style={{ boxShadow: medium }} />

@@ -25,3 +25,5 @@ reference-images
 *.njsproj
 *.sln
 *.sw?
+.vercel
+.env*

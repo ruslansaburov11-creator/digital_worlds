@@ -18,6 +18,7 @@
 }
 
 .star-small {
+  transform: translate3d(0, calc(var(--sy, 0) * -0.012px), 0);
   opacity: 0.6;
   animation: starTwinkle 3.4s ease-in-out infinite;
 }
@@ -27,6 +28,7 @@
 }
 
 .star-medium {
+  transform: translate3d(0, calc(var(--sy, 0) * -0.026px), 0);
   opacity: 0.75;
   animation: starTwinkle 5s ease-in-out infinite 0.8s;
 }
@@ -36,6 +38,7 @@
 }
 
 .star-large {
+  transform: translate3d(0, calc(var(--sy, 0) * -0.042px), 0);
   opacity: 0.9;
   animation: starTwinkleBright 4s ease-in-out infinite 0.4s;
 }

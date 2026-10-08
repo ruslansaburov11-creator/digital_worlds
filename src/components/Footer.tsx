@@ -1,4 +1,5 @@
 import { siteConfig } from "../data/siteConfig";
+import { homeAnchor } from "../lib/links";
 import "./Footer.css";
 
 export function Footer() {
@@ -8,13 +9,13 @@ export function Footer() {
     <footer className="footer">
       <div className="container footer-inner">
         <div className="footer-top">
-          <a href="#top" className="footer-logo">
+          <a href={homeAnchor("#top")} className="footer-logo">
             {siteConfig.name}
           </a>
 
           <nav className="footer-nav">
             {siteConfig.nav.map((item) => (
-              <a key={item.href} href={item.href}>
+              <a key={item.href} href={homeAnchor(item.href)}>
                 {item.label}
               </a>
             ))}

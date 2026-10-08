@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "../data/siteConfig";
+import { useAuth } from "../lib/auth";
+import { homeAnchor } from "../lib/links";
 import "./Navbar.css";
 
 export function Navbar() {
+  const { session } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -30,7 +33,7 @@ export function Navbar() {
     >
       <div className="navbar-inner">
         <div className="navbar-brand">
-          <a href="#top" className="navbar-logo">
+          <a href={homeAnchor("#top")} className="navbar-logo">
             {siteConfig.name}
           </a>
           <a
@@ -45,14 +48,18 @@ export function Navbar() {
 
         <nav className="navbar-links">
           {siteConfig.nav.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a key={item.href} href={homeAnchor(item.href)}>
               {item.label}
             </a>
           ))}
         </nav>
 
-        <a href="#services" className="btn navbar-cta">
-          Let&apos;s work together
+        <a href={session ? "/app" : "/login"} className="navbar-account">
+          {session ? "Кабинет" : "Войти"}
+        </a>
+
+        <a href={siteConfig.telegramUrl} target="_blank" rel="noopener noreferrer" className="btn navbar-cta">
+          Обсудить проект
         </a>
 
         <button
@@ -79,7 +86,7 @@ export function Navbar() {
               {siteConfig.nav.map((item, i) => (
                 <motion.a
                   key={item.href}
-                  href={item.href}
+                  href={homeAnchor(item.href)}
                   onClick={() => setMenuOpen(false)}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -89,14 +96,16 @@ export function Navbar() {
                 </motion.a>
               ))}
               <motion.a
-                href="#services"
+                href={siteConfig.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-primary"
                 onClick={() => setMenuOpen(false)}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 + siteConfig.nav.length * 0.06, duration: 0.5 }}
               >
-                Let&apos;s work together
+                Обсудить проект
               </motion.a>
             </nav>
           </motion.div>

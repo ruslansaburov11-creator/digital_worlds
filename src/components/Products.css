@@ -9,7 +9,7 @@
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
 
@@ -17,8 +17,41 @@
   margin-top: 22px;
 }
 
+/* the full set: a wide card, the big scene on the left and the offer on the right */
 .products-bundle-row .product-card {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: 40px;
+  align-items: center;
   padding: 40px;
+}
+
+.products-bundle-row .pv {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  height: 290px;
+}
+
+.products-bundle-row .pv-canvas {
+  --pv-scale: 1.85;
+}
+
+.products-bundle-row .product-card-body {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin-top: 0;
+}
+
+.products-bundle-row .product-card-footer {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+}
+
+.products-bundle-row .product-card-message {
+  grid-column: 2;
 }
 
 .products-bundle-row .product-card-body h3 {
@@ -28,6 +61,30 @@
 @media (max-width: 1100px) {
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .products-bundle-row .product-card {
+    display: flex;
+    padding: 32px 26px 26px;
+  }
+
+  .products-bundle-row .pv {
+    height: 210px;
+  }
+
+  .products-bundle-row .pv-canvas {
+    --pv-scale: 1.15;
+  }
+
+  .products-bundle-row .product-card-body {
+    margin-top: 12px;
+    align-self: stretch;
+  }
+
+  .products-bundle-row .product-card-footer {
+    align-self: stretch;
   }
 }
 

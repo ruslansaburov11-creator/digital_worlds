@@ -98,6 +98,24 @@
   transform: scaleX(1);
 }
 
+/* "Войти" / "Кабинет": the one filled button in the bar */
+.navbar-account {
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(181, 108, 255, 0.5);
+  background: linear-gradient(180deg, rgba(139, 61, 255, 0.9), rgba(93, 30, 190, 0.9));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: box-shadow 0.4s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.navbar-account:hover {
+  box-shadow: 0 0 26px rgba(139, 61, 255, 0.55);
+  transform: translateY(-1px);
+}
+
 .navbar-cta {
   padding: 10px 20px;
   font-size: 13px;
@@ -172,5 +190,9 @@
   .navbar-inner {
     justify-content: space-between;
     padding: 10px 10px 10px 20px;
+  }
+  .navbar-account {
+    padding: 8px 16px;
+    margin-left: auto;
   }
 }

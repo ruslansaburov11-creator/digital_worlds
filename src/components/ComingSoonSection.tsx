@@ -1,45 +1,42 @@
+import { siteConfig } from "../data/siteConfig";
 import { ScrollReveal } from "./ScrollReveal";
 import "./ComingSoonSection.css";
 
-interface ComingSoonSectionProps {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  cta: string;
-}
+const items = [
+  { id: "community", ...siteConfig.community },
+  { id: "education", ...siteConfig.education },
+];
 
-export function ComingSoonSection({ id, eyebrow, title, description, cta }: ComingSoonSectionProps) {
-  const titleLines = title.split("\n");
-
+// Community and Education are not launched yet: two compact cards in one section,
+// so they do not take a whole screen each. The ids keep the #community / #education nav anchors working.
+export function ComingSoon() {
   return (
-    <section id={id} className="section coming-soon-section">
-      <div className="container coming-soon-grid">
-        <ScrollReveal>
-          <span className="eyebrow">{eyebrow}</span>
-          <h2>
-            {titleLines.map((line, i) => (
-              <span key={i} style={{ display: "block" }}>
-                {line}
+    <section className="section soon-section">
+      <div className="container soon-grid">
+        {items.map((item) => (
+          <ScrollReveal key={item.id}>
+            <div id={item.id} className="soon-card">
+              <span className="soon-lock" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V7a4 4 0 018 0v4" />
+                </svg>
               </span>
-            ))}
-          </h2>
-          <p>{description}</p>
-          <button className="btn btn-disabled" disabled>
-            {cta}
-          </button>
-        </ScrollReveal>
-
-        <ScrollReveal className="coming-soon-visual" variant="scale">
-          <div className="coming-soon-orbit-ring r1" />
-          <div className="coming-soon-orbit-ring r2" />
-          <div className="coming-soon-lock">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect x="5" y="11" width="14" height="9" rx="2" />
-              <path d="M8 11V7a4 4 0 018 0v4" />
-            </svg>
-          </div>
-        </ScrollReveal>
+              <div className="soon-body">
+                <span className="eyebrow">{item.eyebrow}</span>
+                <h3>
+                  {item.title.split("\n").map((line, i) => (
+                    <span key={i} className="soon-title-line">
+                      {line}
+                    </span>
+                  ))}
+                </h3>
+                <p>{item.description}</p>
+              </div>
+              <span className="status-pill soon">{item.cta}</span>
+            </div>
+          </ScrollReveal>
+        ))}
       </div>
     </section>
   );

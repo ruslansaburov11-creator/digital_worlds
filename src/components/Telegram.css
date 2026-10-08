@@ -62,6 +62,6 @@
 
 @media (max-width: 700px) {
   .telegram-card {
-    padding: 56px 24px;
+    padding: 104px 24px 56px;
   }
 }

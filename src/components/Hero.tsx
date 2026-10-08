@@ -1,10 +1,12 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { motion } from "framer-motion";
 import { siteConfig } from "../data/siteConfig";
 import { useMouseParallax } from "../hooks/useMouseParallax";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useResponsive } from "../hooks/useResponsive";
+import { usePauseOffscreen } from "../hooks/usePauseOffscreen";
+import { HeroEnergy } from "./HeroEnergy";
 import "./Hero.css";
 
 // The three.js/R3F scene is heavy — split it into its own chunk so it loads
@@ -25,9 +27,11 @@ export function Hero() {
   const { isMobile } = useResponsive();
   const parallax = useMouseParallax(!reducedMotion && !isMobile);
   const scrollProgress = useScrollProgress(700);
+  const heroRef = useRef<HTMLElement>(null);
+  usePauseOffscreen(heroRef);
 
   return (
-    <section id="top" className="hero">
+    <section id="top" className="hero" ref={heroRef}>
       <div className="hero-scene-layer">
         <Suspense fallback={null}>
           <HeroScene
@@ -49,12 +53,17 @@ export function Hero() {
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
         >
           <img
-            src={siteConfig.about.image}
+            src="/images/character-hero.webp"
             alt=""
             aria-hidden="true"
             className="hero-character-image"
           />
           <div className="hero-orb-glow" aria-hidden="true" />
+          <div className="hero-art-layer" aria-hidden="true">
+            <div className="hero-art">
+              <HeroEnergy />
+            </div>
+          </div>
         </motion.div>
       </div>
 
@@ -94,6 +103,17 @@ export function Hero() {
           >
             {siteConfig.hero.description}
           </motion.p>
+
+          <motion.a
+            href="#products"
+            className="hero-anchor"
+            custom={siteConfig.hero.titleLines.length + 1.5}
+            variants={textReveal}
+            initial="hidden"
+            animate="show"
+          >
+            {siteConfig.hero.anchor}
+          </motion.a>
 
           <motion.div
             className="hero-ctas"
