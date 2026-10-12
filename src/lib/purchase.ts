@@ -4,7 +4,10 @@
 // notification reaches the server (the success page just waits for that).
 import { callApi, ApiError } from "./api";
 import { supabase } from "./supabase";
-import { SALES_ENABLED, SALES_SOON_MESSAGE } from "./sales";
+import { SALES_ENABLED, SALES_SOON_MESSAGE, TELEGRAM_NO_BUY_MESSAGE } from "./sales";
+import { appUrl, isAppSurface } from "./surface";
+import { getFirstTouch } from "./attribution";
+import { inTelegram } from "../app/telegram";
 
 interface CheckoutResponse {
   order_id: string;
@@ -37,6 +40,20 @@ export function forgetCheckoutKey(slug: string): void {
 /** Returns an error message to show, or null when the browser is being redirected. */
 export async function startPurchase(slug: string): Promise<string | null> {
   if (!SALES_ENABLED) return SALES_SOON_MESSAGE;   // Public Beta: no path from the site to the payment
+  if (inTelegram()) return TELEGRAM_NO_BUY_MESSAGE;   // digital goods: no payment and no link to a payment from inside the Mini App (Telegram Stars is a separate, later stage)
+  if (!isAppSurface()) {
+    // the marketing site only hands the visitor over: signing in and paying happen in the app (app.ruslanvale.com),
+    // the first-touch attribution travels in the address because the two origins do not share storage
+    const ft = getFirstTouch();
+    const q = new URLSearchParams();
+    if (ft.source) q.set("utm_source", ft.source);
+    if (ft.campaign) q.set("utm_campaign", ft.campaign);
+    if (ft.content) q.set("utm_content", ft.content);
+    if (ft.ref) q.set("ref", ft.ref);
+    const qs = q.toString();
+    window.location.assign(appUrl(`/buy/${encodeURIComponent(slug)}${qs ? `?${qs}` : ""}`));
+    return null;
+  }
   if (!supabase) return "Покупка временно недоступна.";
   const { data } = await supabase.auth.getSession();
   if (!data.session) {

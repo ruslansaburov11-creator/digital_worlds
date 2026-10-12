@@ -1,55 +1,44 @@
 import { GlobalStars } from "./components/GlobalStars";
 import { HomePage } from "./pages/HomePage";
 import { FreeResourcePage } from "./pages/FreeResourcePage";
-import { AuthPage } from "./pages/AuthPage";
-import { AppPage } from "./pages/AppPage";
-import { HabitsPage } from "./pages/HabitsPage";
-import { TasksPage } from "./pages/TasksPage";
-import { TodayPage } from "./pages/TodayPage";
-import { WeekPage } from "./pages/WeekPage";
-import { FinancePage } from "./pages/FinancePage";
-import { AnalyticsPage } from "./pages/AnalyticsPage";
-import { PaymentSuccessPage } from "./pages/PaymentSuccessPage";
-import { AuthProvider } from "./lib/auth";
+import { LegalPage } from "./pages/LegalPage";
+import { appUrl } from "./lib/surface";
 import { captureFirstTouch } from "./lib/attribution";
 import { useLenis } from "./hooks/useLenis";
 import { useReducedMotion } from "./hooks/useReducedMotion";
 
 // A single extra route (/free/:slug) doesn't warrant pulling in a router
 // library — plain pathname matching keeps the bundle lean.
+const LEGAL_PATH = /^\/legal\/(offer|privacy|consent)\/?$/;
 const FREE_RESOURCE_PATH = /^\/free\/([a-zA-Z0-9-]+)\/?$/;
 
 captureFirstTouch();
 
-/** Account area (login, cabinet, the habits module, payment success): same plain-pathname routing as above. */
-function routeFor(path: string) {
-  const p = path.replace(/\/+$/, "") || "/";
-  if (p === "/login") return <AuthPage mode="login" />;
-  if (p === "/register") return <AuthPage mode="register" />;
-  if (p === "/app") return <AppPage />;
-  if (p === "/app/habits") return <HabitsPage />;
-  if (p === "/app/tasks") return <TasksPage />;
-  if (p === "/app/today") return <TodayPage />;
-  if (p === "/app/week") return <WeekPage />;
-  if (p === "/app/finance") return <FinancePage />;
-  if (p === "/app/analytics") return <AnalyticsPage />;
-  if (p === "/payment/success") return <PaymentSuccessPage />;
-  return null;
-}
+/** Account pages live on the app origin (app.ruslanvale.com); old links to them on the marketing site are forwarded there. */
+const ACCOUNT_PATH = /^\/(login|register|app(\/.*)?|payment\/success)\/?$/;
 
 function App() {
   const reducedMotion = useReducedMotion();
-  const accountPage = routeFor(window.location.pathname);
-  // smooth scrolling is a landing-page effect; it fights with scrollable tables in the app
-  useLenis(!reducedMotion && !accountPage);
+  const path = window.location.pathname;
+  const forwarded = ACCOUNT_PATH.test(path);
+  const legalMatch = path.match(LEGAL_PATH);
+  useLenis(!reducedMotion && !forwarded && !legalMatch);
+  if (forwarded) {
+    const target = path.replace(/^\/app(?=\/|$)/, "") || "/";
+    window.location.replace(appUrl(`${target}${window.location.search}${window.location.hash}`));
+    return null;
+  }
+
+  // legal texts: a plain page without the 3D background
+  if (legalMatch) return <LegalPage slug={legalMatch[1] as "offer" | "privacy" | "consent"} />;
 
   const freeResourceMatch = window.location.pathname.match(FREE_RESOURCE_PATH);
 
   return (
-    <AuthProvider>
+    <>
       <GlobalStars />
-      {accountPage ?? (freeResourceMatch ? <FreeResourcePage slug={freeResourceMatch[1]} /> : <HomePage />)}
-    </AuthProvider>
+      {freeResourceMatch ? <FreeResourcePage slug={freeResourceMatch[1]} /> : <HomePage />}
+    </>
   );
 }
 

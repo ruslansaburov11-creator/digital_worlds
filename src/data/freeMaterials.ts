@@ -3,6 +3,8 @@
 //
 // Digital Map is just one of them (a standalone lead magnet), not the name of the whole library.
 
+import { appUrl } from "../lib/surface";
+
 export type MaterialContent =
   /**
    * a file served from this site (public/materials/...) or, later, a Supabase Storage URL.
@@ -33,11 +35,11 @@ export interface FreeMaterial {
   relatedProduct?: RelatedProduct;
 }
 
-// Life Dashboard lives in the cabinet: signed-out visitors are sent to login and come back to /app.
+// Life Dashboard lives on its own address (app.ruslanvale.com): signed-out visitors are sent to its login.
 export const lifeDashboardNextStep: RelatedProduct = {
   label: "Life Dashboard",
   description: "Личный кабинет: привычки, задачи, планирование и финансы",
-  href: "/app",
+  href: appUrl("/"),
 };
 
 export const freeMaterials: FreeMaterial[] = [

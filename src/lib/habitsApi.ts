@@ -11,6 +11,11 @@ export interface Habit {
   sort_order: number;
   active: boolean;
   created_at: string;
+  /** Smart Reminders: local time of the user's profile time zone, ISO weekdays 1..7 (Mon..Sun) */
+  reminder_enabled: boolean;
+  reminder_time: string | null;
+  reminder_days: number[];
+  reminder_repeat_minutes: number | null;
 }
 
 export class HabitsError extends Error {
@@ -22,7 +27,7 @@ export class HabitsError extends Error {
   }
 }
 
-const COLUMNS = "habit_id,emoji,name,target,sort_order,active,created_at";
+const COLUMNS = "habit_id,emoji,name,target,sort_order,active,created_at,reminder_enabled,reminder_time,reminder_days,reminder_repeat_minutes";
 const pad = (n: number) => String(n).padStart(2, "0");
 export const dateKey = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
 
@@ -74,10 +79,26 @@ export async function setDone(habitId: string, date: string, done: boolean): Pro
   }
 }
 
-export interface HabitInput {
+export interface HabitReminderInput {
+  reminder_enabled: boolean;
+  /** "HH:MM" */
+  reminder_time: string | null;
+  reminder_days: number[];
+  reminder_repeat_minutes: number | null;
+}
+export interface HabitInput extends Partial<HabitReminderInput> {
   emoji: string;
   name: string;
   target: number;
+}
+
+export function cleanReminder(i: Partial<HabitReminderInput>): Partial<HabitReminderInput> {
+  if (i.reminder_enabled === undefined) return {};
+  const time = i.reminder_time && /^\d{2}:\d{2}/.test(i.reminder_time) ? i.reminder_time.slice(0, 5) : null;
+  const days = [...new Set((i.reminder_days ?? []).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort();
+  const rep = i.reminder_repeat_minutes && i.reminder_repeat_minutes >= 15 && i.reminder_repeat_minutes <= 720 ? Math.round(i.reminder_repeat_minutes) : null;
+  const enabled = !!i.reminder_enabled && !!time && days.length > 0;
+  return { reminder_enabled: enabled, reminder_time: time, reminder_days: days.length ? days : [1, 2, 3, 4, 5, 6, 7], reminder_repeat_minutes: rep };
 }
 
 export function cleanInput(i: HabitInput): HabitInput {
@@ -86,7 +107,7 @@ export function cleanInput(i: HabitInput): HabitInput {
   let target = Math.round(Number(i.target));
   if (!Number.isFinite(target) || target < 0) target = 0;
   if (target > 366) target = 366;
-  return { name, emoji, target };
+  return { name, emoji, target, ...cleanReminder(i) };
 }
 
 export async function addHabit(input: HabitInput, sortOrder: number): Promise<void> {

@@ -31,6 +31,12 @@ export function Footer() {
           </a>
         </div>
 
+        <nav className="footer-legal" aria-label="Документы">
+          <a href="/legal/offer">Публичная оферта</a>
+          <a href="/legal/privacy">Политика конфиденциальности</a>
+          <a href="/legal/consent">Согласие на обработку персональных данных</a>
+        </nav>
+
         <div className="footer-bottom">
           <span>
             © {year} {siteConfig.name}. Все права защищены.

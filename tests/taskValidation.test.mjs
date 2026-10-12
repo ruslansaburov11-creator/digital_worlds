@@ -1,0 +1,27 @@
+// The task date rules of the form (TASK DATES regression): deadline < start, deadline in the past, valid today / future, bounds.
+import { validateTaskDates, validateReminder, maxDate } from '../src/lib/taskValidation.ts';
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : fail++; if (!c) console.log('FAIL: ' + m); };
+const today = '2026-10-13';
+const v = (start, due, original = null) => validateTaskDates({ start, due }, { today, original });
+ok(v('2026-10-20', '2026-10-15').due === 'Дедлайн не может быть раньше даты начала.', 'deadline < start');
+ok(v('', '2026-10-12').due === 'Нельзя установить дедлайн в прошлом.', 'deadline in the past (new task)');
+ok(!v('', today).due, 'deadline today is valid');
+ok(!v('', '2026-10-14').due && !v('2026-10-13', '2026-10-20').due, 'future deadlines are valid');
+ok(!v('2026-10-14', '2026-10-14').due, 'deadline = start is valid');
+ok(!v('2026-09-01', '2026-10-20').start && !v('2026-09-01', '2026-10-20').due, 'a past start with a future deadline is valid');
+ok(!v('', '2026-10-01', { start: null, due: '2026-10-01' }).due, 'an OLD overdue deadline that is not changed stays valid when editing');
+ok(v('', '2026-10-02', { start: null, due: '2026-10-01' }).due === 'Нельзя установить дедлайн в прошлом.', 'but changing it to another past day is refused');
+ok(v('2019-12-31', '').start === 'Дата начала не может быть раньше 2020 года.', 'start before 2020');
+ok(v('', '2019-01-01').due === 'Дедлайн не может быть раньше 2020 года.', 'deadline before 2020');
+ok(v('', '2040-01-01').due === 'Дедлайн слишком далеко в будущем.' && maxDate(today) === '2036-10-13', 'more than 10 years ahead');
+ok(v('2026-13-45', '').start === 'Введите корректную дату.' && v('', '2026-02-31x').due === 'Введите корректную дату.', 'invalid strings');
+ok(Object.keys(v('', '')).length === 0, 'no dates: no errors');
+const now = Date.parse('2026-10-13T12:00:00');
+ok(validateReminder(true, '2026-10-13T11:00', '', true, now, '').at === 'Это время уже прошло.', 'a reminder moment in the past');
+ok(!validateReminder(true, '2026-10-13T11:00', '', true, now, '2026-10-13T11:00').at, 'an unchanged old reminder is left alone');
+ok(!validateReminder(true, '2026-10-14T09:00', '', true, now, '').at, 'a future reminder is valid');
+ok(validateReminder(true, '', '1', false, now, '').before === 'Сначала укажите дедлайн задачи.', 'days-before needs a deadline');
+ok(!!validateReminder(true, '', '', true, now, '').at, 'an enabled reminder needs a moment or a day count');
+ok(Object.keys(validateReminder(false, '', '', false, now, '')).length === 0, 'a disabled reminder is never validated');
+console.log(`TASK FORM VALIDATION: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

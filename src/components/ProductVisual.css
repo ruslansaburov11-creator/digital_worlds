@@ -2,7 +2,7 @@
 .pv {
   position: relative;
   width: 100%;
-  height: 150px;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1051,7 +1051,10 @@
 /* only the scenes that are on screen keep animating (usePauseOffscreen sets data-paused) */
 .product-card[data-paused="true"] .pv *,
 .product-card[data-paused="true"] .pv *::before,
-.product-card[data-paused="true"] .pv *::after {
+.product-card[data-paused="true"] .pv *::after,
+.product-card[data-preview="true"] .pv *,
+.product-card[data-preview="true"] .pv *::before,
+.product-card[data-preview="true"] .pv *::after {
   animation-play-state: paused !important;
 }
 

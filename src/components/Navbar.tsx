@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "../data/siteConfig";
-import { useAuth } from "../lib/auth";
+import { appUrl } from "../lib/surface";
+import { hasSignedInHint } from "../lib/signedHint";
 import { homeAnchor } from "../lib/links";
 import "./Navbar.css";
 
 export function Navbar() {
-  const { session } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // a hint left by the app (shared cookie): "Кабинет" for someone who already signed in there, "Войти" otherwise
+  const [inApp] = useState(hasSignedInHint);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,8 +56,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        <a href={session ? "/app" : "/login"} className="navbar-account">
-          {session ? "Кабинет" : "Войти"}
+        <a href={appUrl(inApp ? "/" : "/login")} className="navbar-account">
+          {inApp ? "Кабинет" : "Войти"}
         </a>
 
         <a href={siteConfig.telegramUrl} target="_blank" rel="noopener noreferrer" className="btn navbar-cta">

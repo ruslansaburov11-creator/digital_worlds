@@ -196,3 +196,34 @@ export function formatAmount(amount: number): string {
 }
 export const formatCurrency = (amount: number) => `₽ ${formatAmount(amount)}`;
 export const formatSigned = (amount: number, type: TxType) => `${type === "income" ? "+" : "−"}₽ ${formatAmount(Math.abs(amount))}`;
+
+/** the rules of a transaction form (the database checks the same): errors are shown next to the field BEFORE anything is sent */
+export const MAX_AMOUNT = 999_999_999_999.99;
+export interface TxFormErrors { amount?: string; date?: string; category?: string }
+export function validateTxForm(v: { amount: string; date: string; category: string }): TxFormErrors {
+  const e: TxFormErrors = {};
+  const n = Number(String(v.amount).replace(",", "."));
+  if (v.amount.trim() === "") e.amount = "Введите сумму.";
+  else if (!Number.isFinite(n) || n <= 0) e.amount = "Сумма должна быть больше нуля.";
+  else if (n > MAX_AMOUNT) e.amount = "Слишком большая сумма (не больше 999 999 999 999 ₽).";
+  else if (Math.round(n * 100) / 100 !== n) e.amount = "Не больше двух знаков после запятой.";
+  if (!v.date) e.date = "Укажите дату.";
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date) || v.date < "2000-01-01" || v.date > "2100-12-31") e.date = "Дата должна быть между 2000 и 2100 годом.";
+  if (!v.category) e.category = "Выберите категорию.";
+  return e;
+}
+export function validateBudgetAmount(v: string): string | undefined {
+  const n = Number(String(v).replace(",", "."));
+  if (v.trim() === "") return "Введите сумму.";
+  if (!Number.isFinite(n) || n < 0) return "Сумма не может быть отрицательной.";
+  if (n >= 1_000_000_000_000) return "Слишком большая сумма (меньше 1 000 000 000 000 ₽).";
+  return undefined;
+}
+
+/** the short text in the middle of a donut: always fits ("63%", "62,7%", "999%+") */
+export function percentLabel(p: number): string {
+  if (!Number.isFinite(p)) return "—";
+  const r = Math.round(p * 10) / 10;
+  if (r > 999) return "999%+";
+  return `${String(r).replace(".", ",")}%`;
+}

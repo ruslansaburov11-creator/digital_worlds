@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { getFirstTouch } from "./attribution";
+import { LEGAL_VERSION } from "../legal/operator";
+import { setSignedInHint } from "./signedHint";
 
 interface AuthState {
   session: Session | null;
@@ -36,9 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       setSession(data.session);
+      setSignedInHint(!!data.session);
       setLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); setSignedInHint(!!next); });
     return () => {
       alive = false;
       sub.subscription.unsubscribe();
@@ -56,10 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/app`,
+            emailRedirectTo: `${window.location.origin}/`,
             // an allow-list of harmless metadata; the server ignores anything else (role / status can never be set here)
             data: {
               display_name: name?.trim() || undefined,
+              legal_accepted_at: new Date().toISOString(),
+              legal_version: LEGAL_VERSION,
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
               landing_path: window.location.pathname,
               source: ft.source,

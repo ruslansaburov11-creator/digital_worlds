@@ -13,7 +13,7 @@ export class ApiError extends Error {
 }
 
 export async function callApi<T = unknown>(
-  fn: "user-api" | "commerce-api",
+  fn: "user-api" | "commerce-api" | "admin-api" | "telegram-api",
   method: "GET" | "POST" | "PATCH",
   path: string,
   body?: unknown,

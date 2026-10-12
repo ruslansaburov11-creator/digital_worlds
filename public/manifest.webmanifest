@@ -1,0 +1,27 @@
+{
+  "id": "/habits",
+  "name": "Life Dashboard",
+  "short_name": "Life Dashboard",
+  "description": "Привычки, задачи, планирование и финансы в одной системе",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "/habits",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F5F3FA",
+  "theme_color": "#8D6AE6",
+  "categories": ["productivity", "lifestyle", "finance"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Сегодня", "short_name": "Сегодня", "url": "/today", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Привычки", "short_name": "Привычки", "url": "/habits", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Задачи", "short_name": "Задачи", "url": "/tasks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

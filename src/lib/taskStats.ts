@@ -26,6 +26,10 @@ export interface Task {
   completed_at: string | null;
   sort_order: number;
   created_at: string;
+  /** Smart Reminders */
+  reminder_enabled: boolean;
+  reminder_at: string | null;
+  reminder_before_days: number | null;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

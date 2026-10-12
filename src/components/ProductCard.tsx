@@ -1,9 +1,10 @@
 import type { Product } from "../data/products";
 import { ProductVisual } from "./ProductVisual";
+import { ProductPreview } from "./ProductPreview";
 import { ScrollReveal } from "./ScrollReveal";
 import { useTiltGlow } from "../hooks/useTiltGlow";
 import { usePauseOffscreen } from "../hooks/usePauseOffscreen";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { startPurchase } from "../lib/purchase";
 import { useServerPrices } from "../lib/catalog";
 import { SALES_ENABLED, SALES_SOON_LABEL } from "../lib/sales";
@@ -19,6 +20,18 @@ export function ProductCard({ product }: ProductCardProps) {
   usePauseOffscreen(ref);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // "Посмотреть внутри": hover (mouse only) shows the preview, a click on the button pins it; touch uses the button only
+  const [wanted, setWanted] = useState(false);     // the visitor showed interest: only now are the preview images requested
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [suppress, setSuppress] = useState(false); // after "Назад" the preview stays closed until the cursor leaves
+  const showPreview = pinned || (hover && !suppress);
+  useEffect(() => {
+    if (!pinned) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setPinned(false); setSuppress(true); } };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [pinned]);
   const serverPrices = useServerPrices();
   const price = serverPrices[product.id] ?? product.price;
   // the full set shows the sum of the separate modules; with live prices it is the sum of THEIR server prices
@@ -31,13 +44,36 @@ export function ProductCard({ product }: ProductCardProps) {
       <div
         ref={ref}
         className={`product-card ${product.featured ? "featured" : ""}`}
+        data-preview={showPreview ? "true" : "false"}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
+        onPointerEnter={() => setWanted(true)}
+        onFocusCapture={() => setWanted(true)}
       >
         {product.badge && <span className="product-badge">{product.badge}</span>}
         <span className="product-module">{product.label}</span>
 
-        <ProductVisual type={product.visual} />
+        <div
+          className="pv-zone"
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(true); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") { setHover(false); setSuppress(false); } }}
+        >
+          <ProductVisual type={product.visual} />
+          <ProductPreview type={product.visual} wanted={wanted} shown={showPreview} />
+          <button
+            type="button"
+            className={`pv-peek ${pinned ? "back" : ""}`}
+            aria-pressed={pinned}
+            aria-label={pinned ? `Вернуть 3D-визуал: ${product.title}` : `Посмотреть внутри: ${product.title}`}
+            onPointerDown={() => setWanted(true)}
+            onClick={() => {
+              setWanted(true);
+              if (pinned) { setPinned(false); setHover(false); setSuppress(true); } else { setPinned(true); setSuppress(false); }
+            }}
+          >
+            {pinned ? "← Назад" : "Посмотреть внутри"}
+          </button>
+        </div>
 
         <div className="product-card-body">
           <h3>{product.title}</h3>

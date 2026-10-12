@@ -10,6 +10,15 @@ export class ModuleError extends Error {
 }
 
 export function fail(error: { code?: string; message?: string }, limitText = "Достигнут предел количества записей."): never {
+  // the database date rules (a direct request gets the same answer as the form)
+  const m = error.message ?? "";
+  if (/before the start/.test(m)) throw new ModuleError("other", "Дедлайн не может быть раньше даты начала.");
+  if (/due date is in the past/.test(m)) throw new ModuleError("other", "Нельзя установить дедлайн в прошлом.");
+  if (/too far ahead/.test(m)) throw new ModuleError("other", "Дата слишком далеко в будущем (не больше 10 лет).");
+  if (error.code === "23514" && /date/.test(m)) throw new ModuleError("other", "Проверьте даты: допустимы годы с 2020 по 2100.");
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(m)) throw new ModuleError("other", "Нет связи с сервером. Проверьте интернет — введённые данные сохранены в форме, повторите попытку.");
+  if (error.code === "23514" && /amount/.test(m)) throw new ModuleError("other", "Сумма должна быть больше нуля и меньше 1 000 000 000 000.");
+  if (error.code === "23505") throw new ModuleError("other", "Такая запись уже существует.");
   if (error.code === "42501") throw new ModuleError("no_access", "Нет доступа к модулю.");
   if (error.code === "54000") throw new ModuleError("other", limitText);
   throw new ModuleError("other", "Не получилось сохранить. Попробуйте ещё раз.");
@@ -34,7 +43,7 @@ export async function pageAll<T>(page: (from: number, to: number) => PromiseLike
   return out;
 }
 
-const COLUMNS = "task_id,title,description,status,priority,owner,start_date,due_date,kanban,importance,completed,completed_at,sort_order,created_at";
+const COLUMNS = "task_id,title,description,status,priority,owner,start_date,due_date,kanban,importance,completed,completed_at,sort_order,created_at,reminder_enabled,reminder_at,reminder_before_days";
 
 export async function loadTasks(): Promise<Task[]> {
   return pageAll<Task>((a, b) => db().from("tasks").select(COLUMNS).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).order("task_id").range(a, b));
@@ -50,6 +59,12 @@ export interface TaskInput {
   due_date: string;
   kanban: string;
   importance: string;
+  /** Smart Reminders (optional: callers that do not know about reminders leave them untouched) */
+  reminder_enabled?: boolean;
+  /** an absolute moment, ISO string */
+  reminder_at?: string | null;
+  /** remind at 09:00 (the user's time zone) this many days before the deadline; 0 = on the day itself */
+  reminder_before_days?: number | null;
 }
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -69,7 +84,16 @@ export function cleanTask(i: TaskInput) {
     due_date: isDate(i.due_date) ? i.due_date : null,
     kanban: pick(i.kanban, KANBAN_COLUMNS, "Бэклог"),
     importance: pick(i.importance, IMPORTANCE_VALUES, "Важно"),
+    ...cleanTaskReminder(i),
   };
+}
+
+function cleanTaskReminder(i: TaskInput) {
+  if (i.reminder_enabled === undefined) return {};
+  const at = i.reminder_at && !Number.isNaN(Date.parse(i.reminder_at)) ? new Date(i.reminder_at).toISOString() : null;
+  const before = i.reminder_before_days !== null && i.reminder_before_days !== undefined && Number.isInteger(i.reminder_before_days) && i.reminder_before_days >= 0 && i.reminder_before_days <= 30 && isDate(i.due_date) ? i.reminder_before_days : null;
+  const enabled = !!i.reminder_enabled && (at !== null || before !== null);
+  return { reminder_enabled: enabled, reminder_at: at, reminder_before_days: before };
 }
 
 export async function addTask(input: TaskInput, sortOrder: number): Promise<void> {

@@ -66,3 +66,7 @@
     flex-direction: column;
   }
 }
+
+.footer-legal { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 18px 0 0; font-size: 13px; }
+.footer-legal a { color: rgba(255, 255, 255, 0.55); text-decoration: none; }
+.footer-legal a:hover { color: #fff; }

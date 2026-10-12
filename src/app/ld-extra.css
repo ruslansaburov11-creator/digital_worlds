@@ -1,0 +1,248 @@
+/* Additions to the original Habit Flow stylesheet (ld.css, kept as it was). Only things the original did not have:
+   sign-in / account / admin screens, the "locked module" page, the footer and the light-theme softening of shadows. */
+
+  .dashboard-content > section + section { margin-top: 16px; }
+  .dashboard-content > .panel + .panel { margin-top: 16px; }
+
+  /* light theme: white cards with soft shadows (the original dark shadow is too heavy on a light page) */
+  :root[data-theme="light"] .panel,
+  :root[data-theme="light"] .tk-kpi-card,
+  :root[data-theme="light"] .td-kpi-card,
+  :root[data-theme="light"] .wk-kpi-card { box-shadow: 0 1px 2px rgba(36,28,53,.05), 0 6px 18px rgba(36,28,53,.06); }
+  :root[data-theme="light"] .modal { box-shadow: 0 20px 50px rgba(36,28,53,.22); }
+  :root[data-theme="light"] .toast { box-shadow: 0 8px 24px rgba(36,28,53,.16); }
+
+  .brand { color: inherit; }
+  .brand-sub { font-size: 10px; font-weight: 600; letter-spacing: .14em; color: var(--text-muted); padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--border); }
+  a.icon-btn { text-decoration: none; font-size: 14px; }
+  .hdr-link { background: none; border: 0; color: var(--text-muted); font-size: 13px; cursor: pointer; padding: 6px 8px; border-radius: var(--radius-sm); white-space: nowrap; }
+  .hdr-link:hover { color: var(--text-primary); background: var(--surface-bright); }
+  .main-nav { scrollbar-width: none; }
+  .main-nav::-webkit-scrollbar { display: none; }
+
+  .app-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1680px; margin: 0 auto; padding: 0 28px 28px; font-size: 12px; color: var(--text-muted); }
+  .app-foot a:hover { color: var(--text-primary); }
+
+  /* future days: the database does not accept them */
+  .day-cell.future { opacity: .4; cursor: default; }
+  .day-cell.future:hover { transform: none; }
+  .day-cell:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+
+  /* sign-in, payment pages */
+  .auth-wrap { display: flex; justify-content: center; padding: 40px 0 20px; }
+  .auth-card { width: 100%; max-width: 440px; }
+  .auth-form { margin-top: 16px; }
+  .auth-submit { width: 100%; padding: 11px 16px; }
+  .check-line { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 14px; cursor: pointer; }
+  .check-line input { margin-top: 2px; accent-color: var(--violet); }
+  .muted-text { font-size: 13px; color: var(--text-secondary); margin: 12px 0; line-height: 1.5; }
+  .form-error { color: var(--pink); font-size: 13px; margin: 8px 0; }
+  .text-link { color: var(--violet); font-weight: 600; }
+  .text-link:hover { text-decoration: underline; }
+  .link-btn { display: inline-block; text-decoration: none; margin-top: 8px; }
+  .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled { opacity: .55; cursor: default; filter: none; }
+  .ld-spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--surface-bright); border-top-color: var(--violet); animation: ld-spin .8s linear infinite; margin: 12px 0; }
+  @keyframes ld-spin { to { transform: rotate(360deg); } }
+  .note-panel { font-size: 13px; color: var(--text-secondary); }
+
+  /* locked module page (the original shows this in a modal; a direct address needs a page) */
+  .app-locked-panel { max-width: 520px; margin: 40px auto; }
+
+  /* account */
+  .acc-full { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .acc-full-title { font-size: 16px; font-weight: 800; }
+  .acc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .acc-module { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .acc-module.acc-open { border-color: var(--mint); }
+  .acc-module-head { display: flex; align-items: center; gap: 8px; }
+  .acc-module-icon { font-size: 18px; }
+  .acc-module-title { font-size: 15px; font-weight: 800; }
+  .acc-soon { font-size: 12px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+
+  /* admin */
+  .adm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .adm-search { display: flex; gap: 8px; margin-bottom: 12px; }
+  .adm-search .tk-search-input { flex: 1; }
+  .adm-users, .adm-ents { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .adm-user { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-primary); cursor: pointer; font-size: 13px; }
+  .adm-user:hover, .adm-user.on { border-color: var(--violet); }
+  .adm-user small, .adm-user .muted-text, .adm-ents .muted-text { font-size: 11px; margin: 0; }
+  .adm-grant fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 0 0 12px; padding: 8px 12px 10px; }
+  .adm-grant legend { font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 0 4px; }
+  .adm-mods { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin-top: 4px; }
+  .adm-terms { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .adm-terms .tk-filter-chip { width: auto; }
+  .adm-ents li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 13px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-elevated); }
+  .adm-revoke { margin-left: auto; padding: 5px 10px; font-size: 12px; }
+  .adm-ok { color: var(--mint); cursor: pointer; }
+  .adm-old { font-size: 12px; }
+
+  @media (max-width: 1100px) {
+    .acc-grid { grid-template-columns: 1fr 1fr; }
+    .adm-cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .brand { flex: 1; }
+    .acc-grid { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+    .app-foot { padding: 0 14px 22px; }
+    .auth-wrap { padding-top: 16px; }
+  }
+
+  .app-foot-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+  .hdr-site { text-decoration: none; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-secondary); padding: 6px 12px; }
+  .hdr-site:hover { border-color: var(--violet); color: var(--text-primary); }
+
+  /* Smart Reminders: notification centre, the invitation banner, reminder fields of the habit / task modals */
+  .nc-panel { margin-top: 16px; }
+  .nc-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 4px 0 14px; font-size: 13.5px; }
+  .nc-muted { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .nc-note { font-size: 13px; color: var(--text-secondary); line-height: 1.55; padding: 4px 0 14px; }
+  .nc-note ol { margin: 8px 0 8px 18px; padding: 0; }
+  .nc-settings { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .nc-block .check-line { margin: 0; }
+  .nc-fields { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 0 0 26px; }
+  .nc-fields .modal-field { margin-bottom: 0; min-width: 130px; }
+  .nc-link { background: none; border: 0; padding: 0; cursor: pointer; font-size: inherit; }
+  .notify-prompt { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; border-color: var(--violet); }
+  .np-title { font-size: 14px; font-weight: 700; }
+  .np-text { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+  .np-actions { display: flex; gap: 8px; }
+  .rm-box { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px; background: var(--surface); }
+  .rm-box .check-line { margin: 0; }
+  .rm-fields { padding-top: 10px; }
+  .rm-days { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .rm-day { width: 32px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .rm-day.on { border-color: var(--violet); background: var(--surface-bright); color: var(--text-primary); }
+  .rm-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+  .td-remind { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 6px 0; }
+  .td-remind-time { font-weight: 700; color: var(--violet); min-width: 46px; }
+
+  .forgot-line { margin: -4px 0 12px; font-size: 12.5px; text-align: right; }
+  .field-error { color: var(--pink); font-size: 12px; margin-top: 4px; }
+  .modal-field input[aria-invalid="true"], .modal-field select[aria-invalid="true"] { border-color: var(--pink); }
+
+  /* donut centre = a percentage; the exact total sits under the donut and wraps */
+  .fn-donut-col { flex: 0 0 132px; width: 132px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+  .donut-center-pct { flex-direction: column; gap: 1px; padding: 0 22px; text-align: center; line-height: 1.1; }
+  .donut-center-pct .dc-main { font-size: 22px; font-weight: 800; max-width: 100%; white-space: nowrap; }
+  .donut-center-pct .dc-cap { font-size: 10.5px; font-weight: 600; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .an-finance-summary .donut-center-pct { font-size: inherit; padding: 0 22px; }
+  .fn-donut-total { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; min-width: 0; }
+  .fn-donut-total-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--text-muted); text-transform: uppercase; }
+  .fn-donut-total-value { font-size: 15px; font-weight: 800; color: var(--text-primary); overflow-wrap: anywhere; word-break: break-word; line-height: 1.2; }
+  @media (max-width: 640px) { .fn-donut-col { flex: 0 0 auto; width: 100%; } }
+
+  /* ---- numeric / long-text hardening (tester audit): a long unbroken name or a huge number must never widen a grid or the page ---- */
+  .panel, .td-card, .tk-kpi-card, .td-kpi-card, .wk-kpi-card, .fn-kpi-card, .an-kpi-card, .kpi-card { min-width: 0; }
+  .td-main-row > *, .tk-dashboard-row > *, .fn-charts-row > *, .an-charts-row > *, .an-blocks-row > *, .wk-charts-row > *, .top-row > *, .fn-kpi-row > *, .tk-kpi-row > *, .td-kpi-row > *, .wk-kpi-row > *, .an-kpi-row > * { min-width: 0; }
+  .tk-kpi-value, .td-kpi-value, .wk-kpi-value, .fn-kpi-value, .an-kpi-value, .kpi-value { overflow-wrap: anywhere; word-break: break-word; line-height: 1.15; }
+  .an-kpi-sub, .td-kpi-sub { overflow-wrap: anywhere; }
+  .tk-task-title, .tk-task-desc, .fn-tx-desc, .fn-tx-sub, .wk-focus-title, .wk-focus-meta, .td-focus-meta { overflow-wrap: anywhere; }
+  .fn-cat-budget-name, .fn-cat-budget-amounts { min-width: 0; overflow-wrap: anywhere; }
+  .fn-cat-budget-head { gap: 8px; }
+  .an-period-nav { flex-wrap: wrap; }
+  .an-period-range { min-width: 0; }
+  .wk-nav-controls, .fn-header-actions, .fn-nav-controls { flex-wrap: wrap; }
+  .period-month, .fn-month-label, .wk-week-label { overflow-wrap: anywhere; }
+
+  @media (max-width: 640px) {
+    /* the week as a list of days on a phone (seven 220 px columns would need sideways scrolling) */
+    .wk-day-grid { grid-template-columns: 1fr; overflow-x: visible; }
+    .fn-kpi-value { font-size: clamp(15px, 5.4vw, 20px); }
+    .an-kpi-value { font-size: clamp(18px, 6vw, 26px); }
+    .an-period-nav { justify-content: space-between; }
+    .an-period-nav .wk-today-btn { flex: 1 1 100%; order: 3; }
+  }
+
+  /* a <select> is as wide as its longest option: with long category / habit names it widened the whole page */
+  select, .tk-sort-select, .period-year-select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+  .an-filter-row, .fn-toolbar-panel, .tk-toolbar-panel { min-width: 0; }
+  .an-filter-row select { flex: 1 1 0; min-width: 0; }
+  .fn-toolbar-panel .tk-sort-select, .tk-toolbar-panel .tk-sort-select { min-width: 0; }
+  @media (max-width: 640px) {
+    .fn-toolbar-panel, .tk-toolbar-panel { flex-wrap: wrap; }
+    .fn-toolbar-panel > *, .tk-toolbar-panel > * { flex: 1 1 100%; max-width: 100%; }
+    .an-filter-row { flex-wrap: wrap; gap: 6px; }
+    .an-filter-row label { flex: 1 1 100%; }
+  }
+  @media (max-width: 640px) {
+    .an-filters-panel { flex-wrap: nowrap; }
+    .an-filter-row { width: 100%; max-width: 100%; }
+    .an-filter-row select { width: 100%; flex: 1 1 100%; }
+  }
+
+  /* ===================== mobile-first ===================== */
+  .mobile-tabs { display: none; }
+
+  /* a tall modal (task / transaction with reminders) must scroll inside the screen instead of being cut off */
+  .modal-overlay { padding: 12px; box-sizing: border-box; }
+  .modal { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+
+  /* iOS zooms the page when an input smaller than 16 px gets focus: phones keep inputs at 16 px */
+  @media (max-width: 640px), (pointer: coarse) {
+    input, select, textarea,
+    .modal-field input, .modal-field select, .modal-field textarea,
+    .tk-search-input, .tk-sort-select, .period-year-select { font-size: 16px !important; }
+    .btn-primary, .btn-secondary, .btn-danger { min-height: 40px; }
+    .modal-actions button { min-height: 44px; }
+    .row-context-menu button { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
+    .tk-row-menu-btn, .wk-day-task-move, .habit-row-menu-btn { min-width: 36px; min-height: 36px; }
+    .tk-check, .wk-habit-cell.tk-check { min-width: 26px; min-height: 26px; position: relative; }
+    /* the box stays small, the finger target grows to ~44px (invisible), so a thumb tap does not land beside it */
+    .tk-check::after { content: ""; position: absolute; inset: -9px; }
+    .wk-habit-cell.tk-check::after { inset: -4px; }   /* seven neighbours per row: do not let the targets overlap */
+  }
+
+  @media (max-width: 640px) {
+    /* the app header keeps one row; the module switcher moves to the thumb: a bottom tab bar */
+    .app-header { padding-top: calc(10px + env(safe-area-inset-top)); padding-left: calc(14px + env(safe-area-inset-left)); padding-right: calc(14px + env(safe-area-inset-right)); }
+    .main-nav { display: none; }
+    .hdr-site { display: none; }
+    .brand { flex: 1; min-width: 0; }
+    .mobile-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, .12);
+    }
+    .mobile-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 6px 1px 5px; font-size: 9.5px; font-weight: 600; color: var(--text-muted); text-decoration: none; position: relative; -webkit-tap-highlight-color: transparent; }
+    .mobile-tabs a .mt-ic { font-size: 18px; line-height: 1; }
+    .mobile-tabs a.active { color: var(--violet); }
+    .mobile-tabs a.active::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 2px; border-radius: 0 0 2px 2px; background: var(--violet); }
+    .mobile-tabs a.nav-locked { opacity: .6; }
+    .dashboard { padding-bottom: calc(86px + env(safe-area-inset-bottom)); padding-left: calc(14px + env(safe-area-inset-left)); padding-right: calc(14px + env(safe-area-inset-right)); }
+    .app-foot { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    .toast-container { left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .modal { width: 100%; max-width: 100%; }
+    /* the buttons of a long form stay on screen while the form scrolls */
+    .modal .modal-actions { position: sticky; bottom: -1px; background: var(--surface-elevated); padding: 12px 0 2px; margin-top: 10px; z-index: 2; border-top: 1px solid var(--border); }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal-overlay .modal { border-bottom-left-radius: 0; border-bottom-right-radius: 0; max-height: 92vh; max-height: 92dvh; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+    /* the habit grid: the name column stays while the days scroll; narrower name / goal columns */
+    :root { --col-habit: 120px; --col-target: 34px; }
+    .habit-grid .grid-row > :first-child { position: sticky; left: 0; z-index: 3; background: var(--surface); }
+  }
+  /* fingers: bigger habit cells */
+  @media (pointer: coarse) {
+    :root { --col-day: 34px; }
+    .day-cell { font-size: 14px; }
+  }
+  @media (display-mode: standalone) {
+    .app-header { padding-top: calc(12px + env(safe-area-inset-top)); }
+  }
+  .toast-container { pointer-events: none; }   /* a message never steals a tap meant for the screen below it */
+
+  /* Telegram Mini App: the Telegram header / home indicator are drawn over the page, pad them (variables set by telegram.ts) */
+  .in-telegram .app-header { padding-top: calc(10px + env(safe-area-inset-top) + var(--tg-safe-top, 0px)); }
+  .in-telegram .mobile-tabs { padding-bottom: calc(env(safe-area-inset-bottom) + var(--tg-safe-bottom, 0px)); }
+  .in-telegram .dashboard { padding-bottom: calc(86px + env(safe-area-inset-bottom) + var(--tg-safe-bottom, 0px)); }
+  .in-telegram .hdr-site { display: none; }
+
+/* Telegram Mini App: purchases are not offered inside it, a calm note instead */
+.tg-note { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+
+/* the on-screen keyboard is up: the bottom tab bar steps aside instead of covering the field (see keyboard.ts) */
+@media (max-width: 640px) { .kbd-open .mobile-tabs { display: none; } }

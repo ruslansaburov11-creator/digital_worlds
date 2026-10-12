@@ -27,3 +27,4 @@ reference-images
 *.sw?
 .vercel
 .env*
+public/__qa.json

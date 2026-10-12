@@ -1,0 +1,33 @@
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+const ORIGIN = process.env.APP || 'http://app.localhost:5173';
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--window-size=1200,900', '--remote-debugging-port=9343', `--user-data-dir=${mkdtempSync(path.join(tmpdir(), 'ld-pwa-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 3500));
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9343');
+const page = await browser.contexts()[0].newPage();
+const cdp = await page.context().newCDPSession(page);
+let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? 'PASS  ' : 'FAIL  ') + m); };
+await cdp.send('Page.enable');
+await page.goto(ORIGIN + '/login');
+await page.waitForFunction(() => navigator.serviceWorker.getRegistration('/').then((r) => !!(r && r.active)), null, { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(1500);
+const m = await cdp.send('Page.getAppManifest');
+ok(!m.errors.length, 'the manifest parses without errors ' + JSON.stringify(m.errors.map((e) => e.message)));
+const man = JSON.parse(m.data || '{}');
+ok(man.display === 'standalone' && man.start_url && man.theme_color && man.background_color && (man.icons || []).length >= 2, 'manifest: standalone, start_url, theme and background colours, icons');
+ok(!!man.id, 'manifest: a stable id');
+const inst = await cdp.send('Page.getInstallabilityErrors');
+ok(inst.installabilityErrors.length === 0, 'INSTALLABLE: Chrome reports no installability errors ' + JSON.stringify(inst.installabilityErrors.map((e) => e.errorId)));
+const links = await page.evaluate(() => ({ appleIcon: !!document.querySelector('link[rel=apple-touch-icon]'), capable: !!document.querySelector('meta[name=apple-mobile-web-app-capable]'), viewport: document.querySelector('meta[name=viewport]').content, theme: document.querySelector('meta[name=theme-color]')?.content }));
+ok(links.appleIcon && links.capable && /viewport-fit=cover/.test(links.viewport), 'iOS: Home Screen icon, standalone meta and viewport-fit=cover');
+for (const i of man.icons || []) { const r = await page.evaluate(async (u) => { const x = await fetch(u); return [x.status, x.headers.get('content-type')]; }, new URL(i.src, ORIGIN).href); ok(r[0] === 200 && /image\/png/.test(r[1]), `icon ${i.sizes} loads (${r.join(' ')})`); }
+// nothing of the user's data is cached by the service worker
+const cacheNames = await page.evaluate(async () => (await caches.keys()));
+ok(cacheNames.length === 0, 'no Cache Storage is used: no user data can be cached by the app shell');
+const swText = await page.evaluate(() => fetch('/sw.js').then((r) => r.text()));
+ok(!/caches\.|cache\.put|\.addAll\(/.test(swText), 'the service worker never writes to a cache');
+await browser.close().catch(() => {}); chrome.kill();
+console.log(`PWA: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
