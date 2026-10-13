@@ -81,6 +81,17 @@ try {
   ok(/Купить/.test(acc) && /Оплата откроется в браузере/.test(acc), 'ACCOUNT in Telegram: purchase buttons are shown with the note about the browser');
   await page.waitForSelector('button:has-text("Привязать")', { timeout: 10000 }).catch(() => {});
 ok((await page.locator('button:has-text("Привязать")').count()) === 1, 'ACCOUNT in Telegram: "Привязать" is offered');
+  // the Telegram block in the account, OUTSIDE Telegram, not linked yet: the way into the bot
+  await page.goto(ORIGIN + '/favicon.svg'); await page.evaluate(() => sessionStorage.clear()); await page.goto(ORIGIN + '/account'); await page.waitForSelector('section[aria-label="Telegram"] a', { timeout: 15000 });
+  const blk = page.locator('section[aria-label="Telegram"]'); const blkText = await blk.innerText(); const botA = blk.locator('a');
+  ok(/Подключить Telegram/.test(blkText) && /Откройте бота/.test(blkText) && /Привязать/.test(blkText), 'PROFILE (browser): "Подключить Telegram" with three clear steps');
+  ok((await botA.getAttribute('href')) === 'https://t.me/RuslanLifeDashboardBot?start=link' && (await botA.getAttribute('target')) === '_blank' && /noopener/.test(await botA.getAttribute('rel')) && /Открыть бота/.test(await botA.innerText()), 'PROFILE (browser): the "Открыть бота" button goes to t.me/RuslanLifeDashboardBot?start=link in a new tab');
+  ok(await botA.evaluate((e) => e.classList.contains('btn-primary')) && (await page.locator('section[aria-label="Telegram"] button:has-text("Привязать")').count()) === 0, 'PROFILE (browser): the bot button is the main action, no "Привязать" button where it cannot work');
+  await blk.screenshot({ path: '/private/tmp/claude-503/-Users-797RUS-Digital-product/2928adfd-8129-4a13-bced-6df67e962c22/scratchpad/profile-tg.png' });
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 2, mobile: true });
+  await page.reload(); await page.waitForSelector('section[aria-label="Telegram"] a'); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= 321) && (await page.locator('section[aria-label="Telegram"] a').boundingBox()).height >= 36, 'PROFILE 320 px: no sideways scroll, the bot button is a comfortable tap target');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
   // expired initData first
   await fresh(tgUrl('/account', signed(TG, { auth_date: String(now() - 90000) }))); await page.waitForSelector('button:has-text("Привязать")');
   await page.locator('button:has-text("Привязать")').click(); await page.waitForSelector('.toast', { timeout: 10000 });
@@ -88,17 +99,18 @@ ok((await page.locator('button:has-text("Привязать")').count()) === 1, 
   // real link
   await fresh(tgUrl('/account')); await page.waitForSelector('button:has-text("Привязать")');
   await page.locator('button:has-text("Привязать")').click(); await page.waitForSelector('text=Telegram привязан', { timeout: 10000 });
-  ok(/@e2e\d+/.test(await page.locator('section[aria-label="Telegram"]').innerText()), 'LINK: the account shows the linked Telegram');
+  const linkedTxt = await page.locator('section[aria-label="Telegram"]').innerText();
+  ok(/@e2e\d+/.test(linkedTxt) && /Открыть бота/.test(linkedTxt) && /Отвязать/.test(linkedTxt), 'LINK: the profile shows the connected Telegram with "Открыть бота" and "Отвязать"');
   const dbRow = await admin.from('telegram_links').select('telegram_id,revoked_at').eq('telegram_id', TG);
   ok(dbRow.data?.length === 1 && dbRow.data[0].revoked_at === null, 'LINK: one active row in the database for the verified Telegram id');
   // outside Telegram the link is visible and can be removed
   await page.goto(ORIGIN + '/favicon.svg'); await page.evaluate(() => sessionStorage.clear()); await page.goto(ORIGIN + '/account'); await page.waitForSelector('.nc-panel'); await page.waitForTimeout(1200);
   const outside = await page.locator('main').innerText();
-  ok(/Telegram привязан/.test(outside) && /Купить/.test(outside), 'OUTSIDE Telegram: the link is shown and the website purchase buttons are unchanged');
+  ok(/Telegram подключён/.test(outside) && /Купить/.test(outside), 'OUTSIDE Telegram: the link is shown and the website purchase buttons are unchanged');
   await page.locator('button:has-text("Отвязать")').click(); await page.waitForSelector('text=Откройте Life Dashboard из Telegram', { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(800);
   ok((await admin.from('telegram_links').select('revoked_at').eq('telegram_id', TG)).data.every((r) => r.revoked_at !== null), 'UNLINK from the browser works (row kept as history, revoked)');
-  ok(/откройте Life Dashboard из Telegram/i.test(await page.locator('main').innerText()), 'after unlinking, outside Telegram the panel explains how to link');
+  ok(/Подключить Telegram/.test(await page.locator("main").innerText()), "after unlinking, outside Telegram the profile shows the steps and the bot button again");
   // purchase route inside Telegram
   await fresh(tgUrl('/buy/habit-tracker')); await page.waitForSelector('main'); await page.waitForTimeout(2500);
   const buy = await page.evaluate(() => ({ links: window.__tg.links.slice(), text: document.querySelector('main').innerText }));

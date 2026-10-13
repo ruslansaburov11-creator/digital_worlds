@@ -246,3 +246,8 @@
 
 /* the on-screen keyboard is up: the bottom tab bar steps aside instead of covering the field (see keyboard.ts) */
 @media (max-width: 640px) { .kbd-open .mobile-tabs { display: none; } }
+
+/* Telegram block in the account: steps and the bot button */
+.tg-steps { margin: 8px 0 0; padding-left: 20px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
+.tg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+@media (max-width: 640px) { .tg-actions { justify-content: flex-start; } .nc-row .link-btn { align-self: flex-start; } }

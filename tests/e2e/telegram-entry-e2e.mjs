@@ -22,25 +22,15 @@ try {
   await page.goto(SITE + '/#products'); await page.waitForSelector('.product-card', { timeout: 30000 }); await page.waitForTimeout(2500);
   const cards = await page.locator('.product-card').count();
   ok(cards === 7, `SITE: ${cards} product cards`);
-  for (const slug of SLUGS) {
-    const card = page.locator(`#product-${slug}`);
-    const link = card.locator('a.product-tg-link');
-    const href = await link.getAttribute('href');
-    ok(href === `https://t.me/RuslanLifeDashboardBot?start=${slug}`, `SITE ${slug}: "Открыть в Telegram" -> ${href}`);
-  }
-  const l0 = page.locator('#product-habit-tracker a.product-tg-link');
-  ok((await l0.getAttribute('target')) === '_blank' && /noopener/.test(await l0.getAttribute('rel')), 'SITE: the link opens in a new tab with rel="noopener noreferrer"');
-  const geo = await page.evaluate(() => { const c = document.querySelector('#product-habit-tracker'); const b = c.querySelector('.product-card-footer .btn'); const a = c.querySelector('a.product-tg-link'); const bs = getComputedStyle(b), as = getComputedStyle(a); const br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(); return { btnText: b.textContent.trim(), btnFont: parseFloat(bs.fontSize), linkFont: parseFloat(as.fontSize), btnArea: br.width * br.height, linkArea: ar.width * ar.height, order: !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING), linkColorAlpha: as.color }; });
-  ok(geo.btnText === 'Купить' && geo.linkFont < geo.btnFont && geo.linkArea < geo.btnArea && geo.order, `SITE: the Telegram link is secondary: text ${geo.linkFont}px vs button ${geo.btnFont}px, smaller area, placed after "Купить"`);
+  ok((await page.locator('.product-card a[href*="t.me"]').count()) === 0, 'SITE: the cards carry NO Telegram link (the entrance is in the account profile)');
+  for (const slug of SLUGS) ok((await page.locator(`#product-${slug}`).count()) === 1, `SITE ${slug}: the #product-${slug} anchor exists`);
   ok(await page.locator('#product-habit-tracker .product-card-footer .btn').isVisible(), 'SITE: "Купить" is untouched');
-  await page.locator('#product-habit-tracker').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/private/tmp/claude-503/-Users-797RUS-Digital-product/2928adfd-8129-4a13-bced-6df67e962c22/scratchpad/card-tg.png', clip: await page.locator('#product-habit-tracker').boundingBox() });
   await page.goto(SITE + '/#product-analytics'); await page.waitForTimeout(2500);
   const inView = await page.evaluate(() => { const r = document.querySelector('#product-analytics')?.getBoundingClientRect(); return !!r && r.top < innerHeight && r.bottom > 0; });
   ok(inView, 'SITE: the #product-<slug> anchor used by "Посмотреть на сайте" scrolls to the card');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 2, mobile: true });
   await page.goto(SITE + '/#products'); await page.waitForSelector('.product-card'); await page.waitForTimeout(1500);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= 376), 'SITE 375 px: no sideways scroll with the new link');
-  ok((await page.locator('#product-habit-tracker a.product-tg-link').boundingBox()).height >= 30, 'SITE 375 px: the link has a comfortable tap height');
 
   // ================= the Mini App: routes, attribution
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
