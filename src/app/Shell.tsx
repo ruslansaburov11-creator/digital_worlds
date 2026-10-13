@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { startPurchase } from "../lib/purchase";
-import { TELEGRAM_NO_BUY_MESSAGE } from "../lib/sales";
+import { TELEGRAM_BUY_EXTERNAL_MESSAGE } from "../lib/sales";
 import { inTelegram } from "./telegram";
 import { SALES_ENABLED, SALES_SOON_LABEL } from "../lib/sales";
 import { siteConfig } from "../data/siteConfig";
@@ -124,7 +124,7 @@ function LockedModal({ id, onClose }: { id: string; onClose(): void }) {
       actions={
         <>
           <button className="btn-secondary" type="button" onClick={onClose}>Закрыть</button>
-          {!inTelegram() && <button className="btn-primary" type="button" disabled={busy || !SALES_ENABLED} onClick={open}>{!SALES_ENABLED ? SALES_SOON_LABEL : busy ? "Переходим к оплате…" : "Открыть доступ"}</button>}
+          <button className="btn-primary" type="button" disabled={busy || !SALES_ENABLED} onClick={open}>{!SALES_ENABLED ? SALES_SOON_LABEL : busy ? "Переходим к оплате…" : "Открыть доступ"}</button>
         </>
       }
     >
@@ -132,7 +132,7 @@ function LockedModal({ id, onClose }: { id: string; onClose(): void }) {
       <div className="app-locked-title">{meta.title}</div>
       <div className="app-locked-headline">{meta.title} — модуль недоступен</div>
       <div className="app-locked-description">{meta.description}</div>
-      {inTelegram() && <div className="tg-note" role="note">{TELEGRAM_NO_BUY_MESSAGE}</div>}
+      {inTelegram() && <div className="tg-note" role="note">{TELEGRAM_BUY_EXTERNAL_MESSAGE}</div>}
       <div className="app-locked-benefits-label">Что входит:</div>
       <ul className="app-locked-benefits">{meta.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
     </Modal>

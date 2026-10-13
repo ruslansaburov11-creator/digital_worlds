@@ -4,10 +4,10 @@
 // notification reaches the server (the success page just waits for that).
 import { callApi, ApiError } from "./api";
 import { supabase } from "./supabase";
-import { SALES_ENABLED, SALES_SOON_MESSAGE, TELEGRAM_NO_BUY_MESSAGE } from "./sales";
+import { SALES_ENABLED, SALES_SOON_MESSAGE, TELEGRAM_BUY_EXTERNAL_MESSAGE } from "./sales";
 import { appUrl, isAppSurface } from "./surface";
 import { getFirstTouch } from "./attribution";
-import { inTelegram } from "../app/telegram";
+import { inTelegram, openExternal } from "../app/telegram";
 
 interface CheckoutResponse {
   order_id: string;
@@ -40,7 +40,12 @@ export function forgetCheckoutKey(slug: string): void {
 /** Returns an error message to show, or null when the browser is being redirected. */
 export async function startPurchase(slug: string): Promise<string | null> {
   if (!SALES_ENABLED) return SALES_SOON_MESSAGE;   // Public Beta: no path from the site to the payment
-  if (inTelegram()) return TELEGRAM_NO_BUY_MESSAGE;   // digital goods: no payment and no link to a payment from inside the Mini App (Telegram Stars is a separate, later stage)
+  if (inTelegram()) {
+    // The Prodamus checkout is NOT moved into the Mini App: it opens in the system browser (the same /buy/<product> page of the website),
+    // where the person signs in and pays as usual. Telegram's rules for digital goods inside Mini Apps (Telegram Stars) are a separate decision.
+    openExternal(appUrl(`/buy/${encodeURIComponent(slug)}?utm_source=telegram&utm_content=${encodeURIComponent(slug)}`));
+    return TELEGRAM_BUY_EXTERNAL_MESSAGE;
+  }
   if (!isAppSurface()) {
     // the marketing site only hands the visitor over: signing in and paying happen in the app (app.ruslanvale.com),
     // the first-touch attribution travels in the address because the two origins do not share storage

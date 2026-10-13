@@ -6,6 +6,7 @@ import { useTiltGlow } from "../hooks/useTiltGlow";
 import { usePauseOffscreen } from "../hooks/usePauseOffscreen";
 import { useEffect, useState } from "react";
 import { startPurchase } from "../lib/purchase";
+import { botLink } from "../lib/telegramBot";
 import { useServerPrices } from "../lib/catalog";
 import { SALES_ENABLED, SALES_SOON_LABEL } from "../lib/sales";
 import { products } from "../data/products";
@@ -43,6 +44,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <ScrollReveal className="product-card-reveal">
       <div
         ref={ref}
+        id={`product-${product.id}`}
         className={`product-card ${product.featured ? "featured" : ""}`}
         data-preview={showPreview ? "true" : "false"}
         onPointerMove={onPointerMove}
@@ -127,6 +129,11 @@ export function ProductCard({ product }: ProductCardProps) {
             </button>
           )}
         </div>
+        {product.live && (
+          <a className="product-tg-link" href={botLink(product.id)} target="_blank" rel="noopener noreferrer" aria-label={`Открыть в Telegram: ${product.title}`}>
+            Открыть в Telegram
+          </a>
+        )}
         {message && <p className="product-card-message" role="alert">{message}</p>}
       </div>
     </ScrollReveal>

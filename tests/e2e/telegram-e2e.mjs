@@ -67,6 +67,6 @@ ok((await page.locator('.nc-panel:has-text("ПРИЛОЖЕНИЕ НА ТЕЛЕФ
 // purchase never starts inside Telegram
 await page.goto(ORIGIN + '/favicon.svg'); await page.goto(ORIGIN + '/buy/habit-tracker#tgWebAppData=mock&tgWebAppVersion=8.0&tgWebAppPlatform=android'); await page.waitForSelector('.auth-card'); await page.waitForTimeout(1500);
 const buy = await page.evaluate(() => ({ links: window.__tg.links.slice(), text: document.querySelector('main').innerText }));
-ok(buy.links.length === 0 && /Новые покупки в Telegram пока недоступны/.test(buy.text), 'PURCHASE: inside Telegram no payment starts and NO link to a payment is opened (digital goods: Telegram Stars is a separate stage)');
+ok(buy.links.length === 1 && /\/buy\/habit-tracker\?utm_source=telegram&utm_content=habit-tracker/.test(buy.links[0]) && /Оплата откроется в браузере/.test(buy.text), 'PURCHASE: inside Telegram the existing web checkout opens in the system browser, with attribution');
 await browser.close().catch(() => {}); chrome.kill();
 console.log(`\nTELEGRAM COMPAT: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

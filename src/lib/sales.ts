@@ -3,5 +3,5 @@
 // is untouched. Turn it on by setting VITE_SALES_ENABLED=true in the hosting environment and redeploying.
 export const SALES_ENABLED = import.meta.env.VITE_SALES_ENABLED === "true";
 export const SALES_SOON_LABEL = "Beta · продажи скоро";
-export const TELEGRAM_NO_BUY_MESSAGE = "Новые покупки в Telegram пока недоступны. Если доступ уже оформлен, войдите в тот же аккаунт, что и на сайте.";
+export const TELEGRAM_BUY_EXTERNAL_MESSAGE = "Оплата откроется в браузере. После оплаты вернитесь в Telegram и войдите в тот же аккаунт: доступ появится там.";
 export const SALES_SOON_MESSAGE = "Сейчас идёт Beta-тест. Продажи откроются совсем скоро.";

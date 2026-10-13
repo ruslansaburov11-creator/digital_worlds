@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { startPurchase } from "../lib/purchase";
-import { SALES_ENABLED, SALES_SOON_LABEL, TELEGRAM_NO_BUY_MESSAGE } from "../lib/sales";
+import { SALES_ENABLED, SALES_SOON_LABEL, TELEGRAM_BUY_EXTERNAL_MESSAGE } from "../lib/sales";
 import { inTelegram } from "./telegram";
 import { useNav } from "./router";
 import { useAccess } from "./access";
@@ -41,13 +41,12 @@ function Locked({ id }: { id: string }) {
       <div className="app-locked-description">{meta.description} Если вы уже оплатили, подождите минуту и обновите страницу. Ваши данные сохраняются и вернутся, когда доступ откроется.</div>
       <div className="app-locked-benefits-label">Что входит:</div>
       <ul className="app-locked-benefits">{meta.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
-      {inTelegram() ? <div className="tg-note" role="note">{TELEGRAM_NO_BUY_MESSAGE}</div> : (
-        <div className="modal-actions app-locked-actions">
-          <button className="btn-primary" type="button" disabled={busy || !SALES_ENABLED} onClick={async () => { setBusy(true); const m = await startPurchase(meta.product); if (m) { toast(m, true); setBusy(false); } }}>
-            {!SALES_ENABLED ? SALES_SOON_LABEL : busy ? "Переходим к оплате…" : "Открыть доступ"}
-          </button>
-        </div>
-      )}
+      <div className="modal-actions app-locked-actions">
+        <button className="btn-primary" type="button" disabled={busy || !SALES_ENABLED} onClick={async () => { setBusy(true); const m = await startPurchase(meta.product); if (m) { toast(m, true); setBusy(false); } }}>
+          {!SALES_ENABLED ? SALES_SOON_LABEL : busy ? "Переходим к оплате…" : "Открыть доступ"}
+        </button>
+      </div>
+      {inTelegram() && <div className="tg-note" role="note">{TELEGRAM_BUY_EXTERNAL_MESSAGE}</div>}
     </section>
   );
 }

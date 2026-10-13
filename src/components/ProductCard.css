@@ -169,6 +169,22 @@
   font-size: 13px;
 }
 
+/* the Telegram entrance: a quiet text link under the price row, never louder than "Купить" */
+.product-card { scroll-margin-top: 96px; }
+.product-tg-link {
+  display: block;
+  margin: 10px 4px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(214, 205, 235, 0.62);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(214, 205, 235, 0.3);
+  width: fit-content;
+  padding-bottom: 1px;
+}
+.product-tg-link:hover, .product-tg-link:focus-visible { color: rgba(240, 233, 255, 0.95); border-bottom-color: rgba(240, 233, 255, 0.6); }
+@media (pointer: coarse), (max-width: 620px) { .product-tg-link { padding: 9px 0; margin-top: 4px; border-bottom: 0; text-decoration: underline dotted rgba(214, 205, 235, 0.35); text-underline-offset: 3px; } }
+
 .product-card-message { color: #ff8a98; font-size: 13px; margin: 10px 4px 0; }
 .btn.btn-soon { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 

@@ -19,6 +19,8 @@ export function captureFirstTouch(): void {
       content: q.get("utm_content") ?? q.get("content") ?? undefined,
       ref: q.get("ref") ?? undefined,
     };
+    // the Mini App opened from the bot menu carries no UTM: it still came from Telegram
+    if (!a.source && (/[#&]tgWebApp(Data|Platform|Version)=/.test(window.location.hash) || sessionStorage.getItem("ld_in_telegram") === "1")) { a.source = "telegram"; a.content = a.content ?? "menu"; }
     if (Object.values(a).some(Boolean)) localStorage.setItem(KEY, JSON.stringify(a));
   } catch {
     /* ignore */
