@@ -5,6 +5,9 @@ import { startPurchase } from "../../lib/purchase";
 import { siteUrl } from "../../lib/surface";
 import { Link } from "../router";
 import { Shell } from "../Shell";
+import { describeMailFailure, describeRateLimit } from "../../lib/rateLimit";
+import { OPERATOR } from "../../legal/operator";
+import { useCooldown } from "../useCooldown";
 
 const NEXT_KEY = "dw_after_auth";
 
@@ -43,6 +46,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const cooldown = useCooldown(`auth_${mode}`);
   const next = safeNext(new URLSearchParams(window.location.search).get("next"));
 
   useEffect(() => {
@@ -52,6 +56,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy || cooldown.left > 0) return;                  // one click = one request; a locked form sends nothing
     setError(null);
     if (mode === "register") {
       if (password.length < 10) return setError("Пароль должен быть не короче 10 символов.");
@@ -68,7 +73,9 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
         if (r.needsConfirmation) setSent(true);
       }
     } catch (err) {
-      setError(authMessage(err as { message?: string; code?: string }));
+      const limit = describeRateLimit(err as { message?: string; code?: string; status?: number }, OPERATOR.email) ?? describeMailFailure(err as { message?: string; code?: string }, OPERATOR.email);
+      if (limit) { setError(limit.message); cooldown.lock(limit.cooldownSec); }
+      else setError(authMessage(err as { message?: string; code?: string }));
     } finally {
       setBusy(false);
     }
@@ -107,7 +114,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                 )}
                 {mode === "login" && <div className="forgot-line"><Link to={email ? `/forgot-password?email=${encodeURIComponent(email)}` : "/forgot-password"} className="text-link">Забыли пароль?</Link></div>}
                 {error && <p className="form-error" role="alert">{error}</p>}
-                <button className="btn-primary auth-submit" disabled={busy || !backendConfigured}>{busy ? "Подождите…" : mode === "login" ? "Войти" : "Создать аккаунт"}</button>
+                <button className="btn-primary auth-submit" disabled={busy || cooldown.left > 0 || !backendConfigured}>{busy ? "Подождите…" : cooldown.left > 0 ? `Повторить можно через ${cooldown.left} с` : mode === "login" ? "Войти" : "Создать аккаунт"}</button>
               </form>
               <p className="muted-text">{mode === "login" ? "Нет аккаунта? " : "Уже есть аккаунт? "}<Link to={otherWithNext} className="text-link">{mode === "login" ? "Зарегистрироваться" : "Войти"}</Link></p>
             </>

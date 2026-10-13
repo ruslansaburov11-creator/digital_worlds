@@ -3,6 +3,9 @@ import { supabase, backendConfigured } from "../../lib/supabase";
 import { Link } from "../router";
 import { Shell } from "../Shell";
 import { readLinkParams } from "../urlHash";
+import { describeRateLimit } from "../../lib/rateLimit";
+import { OPERATOR } from "../../legal/operator";
+import { useCooldown } from "../useCooldown";
 
 // Password recovery with Supabase Auth only (no own reset system): e-mail -> link -> this page -> new password.
 export const MIN_PASSWORD = 10;
@@ -14,6 +17,7 @@ export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cool, setCool] = useState(0);
+  const limited = useCooldown("forgot");
 
   useEffect(() => {
     if (cool <= 0) return;
@@ -23,14 +27,16 @@ export function ForgotPasswordPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy || cool > 0 || !supabase) return;
+    if (busy || cool > 0 || limited.left > 0 || !supabase) return;
     setError(null);
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Проверьте адрес почты.");
     setBusy(true);
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
     setBusy(false);
+    const limit = describeRateLimit(err as { message?: string; code?: string; status?: number } | null, OPERATOR.email);
+    if (limit && limit.kind === "same_address") { limited.lock(limit.cooldownSec); setSent(true); setCool(limit.cooldownSec); return; }   // looks exactly like success: the form never reveals which addresses have an account
+    if (limit) { limited.lock(limit.cooldownSec); return setError(limit.message); }
     const m = `${(err as { code?: string } | null)?.code ?? ""} ${err?.message ?? ""}`.toLowerCase();
-    if (err && (m.includes("rate") || m.includes("too many") || (err as { status?: number }).status === 429)) return setError("Слишком много попыток. Подождите несколько минут и попробуйте снова.");
     if (err && (m.includes("fetch") || m.includes("network"))) return setError("Нет связи с сервером. Проверьте интернет.");
     // any other answer (including "unknown address") looks exactly like success: the form never reveals which addresses have accounts
     setSent(true);
@@ -54,7 +60,7 @@ export function ForgotPasswordPage() {
               <form onSubmit={submit} className="auth-form" noValidate>
                 <div className="modal-field"><label htmlFor="fpEmail">Электронная почта</label><input id="fpEmail" type="email" required autoFocus autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                 {error && <p className="form-error" role="alert">{error}</p>}
-                <button className="btn-primary auth-submit" disabled={busy || !backendConfigured}>{busy ? "Отправляем…" : "Отправить ссылку"}</button>
+                <button className="btn-primary auth-submit" disabled={busy || limited.left > 0 || !backendConfigured}>{busy ? "Отправляем…" : limited.left > 0 ? `Повторить можно через ${limited.left} с` : "Отправить ссылку"}</button>
               </form>
             </>
           )}
