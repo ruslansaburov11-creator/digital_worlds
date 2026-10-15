@@ -3,5 +3,6 @@
 // is untouched. Turn it on by setting VITE_SALES_ENABLED=true in the hosting environment and redeploying.
 export const SALES_ENABLED = import.meta.env.VITE_SALES_ENABLED === "true";
 export const SALES_SOON_LABEL = "Beta · продажи скоро";
-export const TELEGRAM_BUY_EXTERNAL_MESSAGE = "Оплата откроется в браузере. После оплаты вернитесь в Telegram и войдите в тот же аккаунт: доступ появится там.";
+/** inside the Telegram Mini App nothing is ever sold: a module without an entitlement is simply "not available in this account" */
+export const TELEGRAM_LOCKED_MESSAGE = "Этот модуль пока не доступен в вашем аккаунте.";
 export const SALES_SOON_MESSAGE = "Сейчас идёт Beta-тест. Продажи откроются совсем скоро.";

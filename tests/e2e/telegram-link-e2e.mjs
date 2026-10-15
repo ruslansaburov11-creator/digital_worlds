@@ -67,18 +67,18 @@ try {
   await fresh(tgUrl('/tg')); await page.waitForURL('**/today', { timeout: 15000 }); await page.waitForSelector('.app-locked-panel, .td-header-panel', { timeout: 15000 });
   ok(new URL(page.url()).pathname === '/today', '/tg with a session opens TODAY');
   const lockedText = await page.locator('main').innerText();
-  ok(/Оплата откроется в браузере/.test(lockedText) || (await page.locator('.td-header-panel').count()) === 1, 'a locked module inside Telegram says the payment opens in the browser');
+  ok(/Этот модуль пока не доступен в вашем аккаунте\./.test(lockedText) || (await page.locator('.td-header-panel').count()) === 1, 'a locked module inside Telegram says it is not available in this account');
   await fresh(tgUrl('/habits')); await page.waitForSelector('.app-locked-panel', { timeout: 15000 });
   const lp = await page.locator('.app-locked-panel').innerText();
-  ok(/Оплата откроется в браузере/.test(lp) && (await page.locator('.app-locked-panel button:has-text("Открыть доступ")').count()) === 1, 'LOCKED MODULE in Telegram: the buy button is there and says where the payment happens');
+  ok(/Этот модуль пока не доступен в вашем аккаунте\./.test(lp) && (await page.locator('.app-locked-panel button').count()) === 0 && !/Открыть доступ|Купить/.test(lp), 'LOCKED MODULE in Telegram: the plain locked message, NO buy button');
   ok((await page.evaluate(() => window.__tg.links.length)) === 0, 'nothing was opened just by looking at the screen');
 
   // ---- account: no purchase buttons, Telegram panel
   await fresh(tgUrl('/account')); await page.waitForSelector('.nc-panel'); await page.waitForTimeout(1200);
-  await page.waitForSelector('button:has-text("Купить")', { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector('.acc-grid', { timeout: 15000 }).catch(() => {});
   const acc = await page.locator('main').innerText();
-  if (!/Купить/.test(acc) || !/Оплата откроется в браузере/.test(acc)) console.log('DEBUG account text:', JSON.stringify(acc.replace(/\s+/g, ' ').slice(0, 500)));
-  ok(/Купить/.test(acc) && /Оплата откроется в браузере/.test(acc), 'ACCOUNT in Telegram: purchase buttons are shown with the note about the browser');
+
+  ok(!/Купить|₽/.test(acc) && (acc.match(/Этот модуль пока не доступен в вашем аккаунте\./g) || []).length === 6, 'ACCOUNT in Telegram: no purchase buttons or prices, every module says it is not available in this account');
   await page.waitForSelector('button:has-text("Привязать")', { timeout: 10000 }).catch(() => {});
 ok((await page.locator('button:has-text("Привязать")').count()) === 1, 'ACCOUNT in Telegram: "Привязать" is offered');
   // the Telegram block in the account, OUTSIDE Telegram, not linked yet: the way into the bot
@@ -122,8 +122,8 @@ ok((await page.locator('button:has-text("Привязать")').count()) === 1, 
   // purchase route inside Telegram
   await fresh(tgUrl('/buy/habit-tracker')); await page.waitForSelector('main'); await page.waitForTimeout(2500);
   const buy = await page.evaluate(() => ({ links: window.__tg.links.slice(), text: document.querySelector('main').innerText }));
-  if (buy.links.length !== 1) console.log('DEBUG buy:', JSON.stringify({ links: buy.links, text: buy.text.replace(/\s+/g, ' ').slice(0, 300) }));
-  ok(buy.links.length === 1 && /\/buy\/habit-tracker\?utm_source=telegram&utm_content=habit-tracker$/.test(buy.links[0]) && /Оплата откроется в браузере/.test(buy.text), '/buy/<product> inside Telegram: the EXISTING web checkout page opens in the system browser (openLink), nothing is embedded');
+
+  ok(buy.links.length === 0 && /Этот модуль пока не доступен в вашем аккаунте\./.test(buy.text), '/buy/<product> inside Telegram: nothing starts, no link out, the neutral message');
   // outside Telegram: /buy still starts the normal flow (a signed-in user would be sent to checkout; here we only check there is no Telegram note)
   ok(!messages.some((m) => /telegram-web-app\.js.*(failed|error)/i.test(m)), 'no console errors from the Telegram script handling');
 } catch (e) {

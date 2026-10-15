@@ -22,6 +22,7 @@ import { FinancePage } from "./pages/FinancePage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { AdminPage } from "./pages/AdminPage";
 import { AccountPage } from "./pages/AccountPage";
+import { AboutPage } from "./pages/AboutPage";
 import { BuyPage, PaymentSuccessPage } from "./pages/PaymentPages";
 import { Skeleton } from "./ui";
 import { bindBackButton, initTelegram } from "./telegram";
@@ -64,6 +65,7 @@ function Routes(): ReactNode {
     case "/analytics": return <AnalyticsPage />;
     case "/admin": return <AdminPage />;
     case "/account": return <AccountPage />;
+    case "/about": return <AboutPage />;
     case "/payment/success": return <PaymentSuccessPage />;
     default:
       if (p.startsWith("/buy/")) return <BuyPage slug={p.slice(5)} />;

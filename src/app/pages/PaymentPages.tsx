@@ -3,6 +3,8 @@ import { useAuth } from "../../lib/auth";
 import { callApi, ApiError } from "../../lib/api";
 import { forgetCheckoutKey, startPurchase } from "../../lib/purchase";
 import { Link } from "../router";
+import { inTelegram } from "../telegram";
+import { TELEGRAM_LOCKED_MESSAGE } from "../../lib/sales";
 import { MODULES } from "../meta";
 import { Shell } from "../Shell";
 import { Skeleton } from "../ui";
@@ -15,11 +17,25 @@ export function BuyPage({ slug }: { slug: string }) {
   const { loading } = useAuth();
   const [message, setMessage] = useState<string | null>(null);
   const started = useRef(false);
+  const inTg = inTelegram();
   useEffect(() => {
-    if (loading || started.current) return;
+    if (inTg || loading || started.current) return;   // inside Telegram this page never starts a purchase
     started.current = true;
     startPurchase(slug).then((m) => m && setMessage(m));
-  }, [loading, slug]);
+  }, [loading, slug, inTg]);
+  if (inTg) {
+    return (
+      <Shell plain>
+        <div className="auth-wrap">
+          <section className="panel auth-card">
+            <div className="tk-title">LIFE DASHBOARD</div>
+            <p className="muted-text">{TELEGRAM_LOCKED_MESSAGE}</p>
+            <Link to="/about" className="btn-secondary link-btn">О Life Dashboard</Link>
+          </section>
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell plain>
       <div className="auth-wrap">

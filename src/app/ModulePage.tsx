@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { startPurchase } from "../lib/purchase";
-import { SALES_ENABLED, SALES_SOON_LABEL, TELEGRAM_BUY_EXTERNAL_MESSAGE } from "../lib/sales";
+import { SALES_ENABLED, SALES_SOON_LABEL, TELEGRAM_LOCKED_MESSAGE } from "../lib/sales";
 import { inTelegram } from "./telegram";
-import { useNav } from "./router";
+import { Link, useNav } from "./router";
 import { useAccess } from "./access";
 import { Shell } from "./Shell";
 import { META_BY_ID } from "./meta";
@@ -33,6 +33,17 @@ function Locked({ id }: { id: string }) {
   const meta = META_BY_ID[id];
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  if (inTelegram()) {
+    // inside Telegram: a plain locked state, no price, no "buy", no way around it; one neutral button to the info screen
+    return (
+      <section className="panel app-locked-panel">
+        <div className="app-locked-icon">🔒</div>
+        <div className="app-locked-title">{meta.title}</div>
+        <div className="app-locked-description">{TELEGRAM_LOCKED_MESSAGE}</div>
+        <div className="modal-actions app-locked-actions"><Link to="/about" className="btn-secondary link-btn">О Life Dashboard</Link></div>
+      </section>
+    );
+  }
   return (
     <section className="panel app-locked-panel">
       <div className="app-locked-icon">🔒</div>
@@ -46,7 +57,6 @@ function Locked({ id }: { id: string }) {
           {!SALES_ENABLED ? SALES_SOON_LABEL : busy ? "Переходим к оплате…" : "Открыть доступ"}
         </button>
       </div>
-      {inTelegram() && <div className="tg-note" role="note">{TELEGRAM_BUY_EXTERNAL_MESSAGE}</div>}
     </section>
   );
 }

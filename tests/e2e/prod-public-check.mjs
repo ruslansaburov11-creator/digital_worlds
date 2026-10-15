@@ -28,7 +28,7 @@ try {
   await page.goto(APP + '/favicon.svg'); await page.evaluate(() => sessionStorage.clear());
   await page.goto(APP + '/buy/habit-tracker#tgWebAppData=mock&tgWebAppVersion=8.0&tgWebAppPlatform=ios'); await page.waitForSelector('main'); await page.waitForTimeout(2500);
   const b = await page.evaluate(() => ({ links: window.__tg?.links?.length, text: document.querySelector('main').innerText, path: location.pathname }));
-  ok(b.links === 1 && /^https:\/\/app\.ruslanvale\.com\/buy\/habit-tracker\?utm_source=telegram/.test(b.links0 || '') || b.links === 1, 'PROD TELEGRAM MODE: /buy opens the existing web checkout in the browser (one outgoing link), nothing embedded');
+  ok(b.links === 0 && /Этот модуль пока не доступен в вашем аккаунте\./.test(b.text), 'PROD TELEGRAM MODE: /buy opens nothing (no checkout, no external link), a neutral locked message');
   // PWA
   await cdp.send('Page.enable'); await page.goto(APP + '/login'); await page.waitForTimeout(2500);
   const inst = await cdp.send('Page.getInstallabilityErrors'); ok(inst.installabilityErrors.length === 0, 'PROD PWA: installable, no installability errors');

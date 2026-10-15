@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../lib/auth";
 import { callApi } from "../../lib/api";
 import { startPurchase } from "../../lib/purchase";
-import { TELEGRAM_BUY_EXTERNAL_MESSAGE } from "../../lib/sales";
+import { TELEGRAM_LOCKED_MESSAGE } from "../../lib/sales";
 import { inTelegram } from "../telegram";
 import { SALES_ENABLED, SALES_SOON_LABEL } from "../../lib/sales";
 import { Link } from "../router";
@@ -46,7 +46,7 @@ export function AccountPage() {
 
   // a purchase started before signing in / confirming the e-mail continues by itself, exactly once
   useEffect(() => {
-    if (continued.current || !pending?.startsWith("buy:") || !has || !catalog) return;
+    if (continued.current || inTg || !pending?.startsWith("buy:") || !has || !catalog) return;
     continued.current = true;
     void buy(pending.slice(4));
   }, [pending, has, catalog]);
@@ -77,12 +77,11 @@ export function AccountPage() {
 
         {!SALES_ENABLED && <section className="panel note-panel">Beta-тест. Продажи откроются совсем скоро.</section>}
         {buying && <section className="panel note-panel" role="status">Переходим к оплате…</section>}
-        {inTg && owned < MODULES.length && <section className="panel note-panel" role="note">{TELEGRAM_BUY_EXTERNAL_MESSAGE}</section>}
         {error && <section className="panel note-panel form-error" role="alert">{error}</section>}
 
         {owned === MODULES.length ? (
           <section className="panel note-panel">У вас открыт полный доступ ко всем {MODULES.length} модулям.</section>
-        ) : full && (
+        ) : full && !inTg && (
           <section className="panel acc-full">
             <div>
               <div className="acc-full-title">Все {MODULES.length} модулей — {money(full.price, full.currency)}</div>
@@ -103,6 +102,7 @@ export function AccountPage() {
                 <div className="acc-module-head"><span className="acc-module-icon">{m.icon}</span><span className="acc-module-title">{m.title}</span></div>
                 <div className="tk-subtitle">{m.description}</div>
                 {open ? <Link to={m.route} className="btn-primary link-btn">Открыть</Link>
+                  : inTg ? <span className="acc-soon">{TELEGRAM_LOCKED_MESSAGE}</span>   // inside Telegram nothing is sold: no price, no button
                   : product ? (
                     <button className="btn-secondary" type="button" disabled={buying !== null || !SALES_ENABLED} onClick={() => buy(product.slug)}>
                       {!SALES_ENABLED ? SALES_SOON_LABEL : buying === product.slug ? "Переходим к оплате…" : `Купить · ${money(product.price, product.currency)}`}

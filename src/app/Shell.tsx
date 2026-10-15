@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { startPurchase } from "../lib/purchase";
-import { TELEGRAM_BUY_EXTERNAL_MESSAGE } from "../lib/sales";
 import { inTelegram } from "./telegram";
-import { SALES_ENABLED, SALES_SOON_LABEL } from "../lib/sales";
+import { SALES_ENABLED, SALES_SOON_LABEL, TELEGRAM_LOCKED_MESSAGE } from "../lib/sales";
 import { siteConfig } from "../data/siteConfig";
 import { siteUrl } from "../lib/surface";
 import { Link, useNav } from "./router";
@@ -40,7 +39,8 @@ export function Shell({ children, plain }: { children: ReactNode; plain?: boolea
   return (
     <>
       <header className="app-header">
-        <a href={siteUrl("/")} className="brand" aria-label="Life Dashboard — на сайт ruslanvale.com" title="На сайт ruslanvale.com">
+        {/* inside Telegram the logo stays in the Mini App (the marketing site, where products are sold, is not linked from there) */}
+        <a href={inTelegram() ? "/tg" : siteUrl("/")} className="brand" aria-label={inTelegram() ? "Life Dashboard" : "Life Dashboard — на сайт ruslanvale.com"} title={inTelegram() ? "Life Dashboard" : "На сайт ruslanvale.com"}>
           <span className="brand-mark">◆</span>
           <span className="brand-name">HABIT FLOW</span>
           <span className="brand-sub">LIFE DASHBOARD</span>
@@ -96,7 +96,7 @@ export function Shell({ children, plain }: { children: ReactNode; plain?: boolea
       )}
       <footer className="app-foot">
         <span className="app-foot-legal">
-          <a href={siteUrl("/")}>ruslanvale.com</a>
+          {!inTelegram() && <a href={siteUrl("/")}>ruslanvale.com</a>}
           <a href={siteUrl("/legal/offer")} target="_blank" rel="noopener noreferrer">Публичная оферта</a>
           <a href={siteUrl("/legal/privacy")} target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
           <a href={siteUrl("/legal/consent")} target="_blank" rel="noopener noreferrer">Согласие на обработку данных</a>
@@ -111,12 +111,31 @@ export function Shell({ children, plain }: { children: ReactNode; plain?: boolea
 function LockedModal({ id, onClose }: { id: string; onClose(): void }) {
   const meta = META_BY_ID[id];
   const toast = useToast();
+  const { go } = useNav();
   const [busy, setBusy] = useState(false);
   if (!meta) return null;
   async function open() {
     setBusy(true);
     const m = await startPurchase(meta.product);
     if (m) { toast(m, true); setBusy(false); }
+  }
+  if (inTelegram()) {
+    // inside Telegram: a plain locked state, no price, no "buy"; one neutral way to the info screen
+    return (
+      <Modal
+        onClose={onClose}
+        actions={
+          <>
+            <button className="btn-secondary" type="button" onClick={onClose}>Закрыть</button>
+            <button className="btn-secondary" type="button" onClick={() => { onClose(); go("/about"); }}>О Life Dashboard</button>
+          </>
+        }
+      >
+        <div className="app-locked-icon">🔒</div>
+        <div className="app-locked-title">{meta.title}</div>
+        <div className="app-locked-description">{TELEGRAM_LOCKED_MESSAGE}</div>
+      </Modal>
+    );
   }
   return (
     <Modal
@@ -132,7 +151,6 @@ function LockedModal({ id, onClose }: { id: string; onClose(): void }) {
       <div className="app-locked-title">{meta.title}</div>
       <div className="app-locked-headline">{meta.title} — модуль недоступен</div>
       <div className="app-locked-description">{meta.description}</div>
-      {inTelegram() && <div className="tg-note" role="note">{TELEGRAM_BUY_EXTERNAL_MESSAGE}</div>}
       <div className="app-locked-benefits-label">Что входит:</div>
       <ul className="app-locked-benefits">{meta.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
     </Modal>
