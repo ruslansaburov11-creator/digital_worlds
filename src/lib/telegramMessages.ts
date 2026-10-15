@@ -1,16 +1,13 @@
 // What the person is told when linking Telegram fails. Pure and dependency-free (tested in node). Never shows a raw server message; the short
-// "code" line holds only safe facts (error code, reason, size / age of the launch data) for the person to quote to support.
-export interface LinkFailure { status?: number; code?: string; details?: { reason?: string; facts?: { present?: boolean; length?: number; has_hash?: boolean; has_user?: boolean; has_signature?: boolean; auth_age_seconds?: number | null } } }
+// "code" line holds only the error code and HTTP status, for the person to quote to support.
+export interface LinkFailure { status?: number; code?: string }
 export interface LinkMessage { text: string; code: string }
 
 const SUPPORT = "@Yungtus";
 
 export function linkFailureMessage(f: LinkFailure): LinkMessage {
   const code = f.code ?? "error";
-  const reason = f.details?.reason;
-  const fa = f.details?.facts;
-  const facts = fa ? ` · данные: ${fa.present ? "есть" : "нет"}, длина ${fa.length ?? "?"}, hash ${fa.has_hash ? "да" : "нет"}, user ${fa.has_user ? "да" : "нет"}, возраст ${fa.auth_age_seconds ?? "?"} с` : "";
-  const tag = `${code}${reason ? "/" + reason : ""}${f.status ? " · HTTP " + f.status : ""}${facts}`;
+  const tag = `${code}${f.status ? " · HTTP " + f.status : ""}`;
   const by: Record<string, string> = {
     telegram_invalid: "Не удалось подтвердить данные Telegram. Закройте и снова откройте приложение из бота.",
     telegram_expired: "Сессия Telegram устарела. Откройте кабинет заново через бота.",

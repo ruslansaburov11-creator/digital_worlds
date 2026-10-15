@@ -8,7 +8,7 @@ ok(m({ code: 'telegram_taken' }).text === 'Этот Telegram уже привяз
 ok(/другой Telegram/.test(m({ code: 'account_has_other_telegram' }).text) && /@Yungtus/.test(m({ code: 'account_inactive' }).text), 'other telegram / inactive account');
 ok(/Войдите в аккаунт заново/.test(m({ code: 'unauthenticated', status: 401 }).text) && /Нет связи/.test(m({ code: 'network' }).text), 'signed out / offline');
 for (const c of ['error', 'internal_error', 'weird_code', undefined]) { const t = m({ code: c, status: 500 }).text; ok(/Не получилось привязать Telegram/.test(t) && !/error|Something|wrong|internal/i.test(t), `unknown code ${c}: a safe generic sentence, no raw text`); }
-const d = m({ status: 400, code: 'telegram_invalid', details: { reason: 'bad_signature', facts: { present: true, length: 612, has_hash: true, has_user: true, has_signature: true, auth_age_seconds: 14 } } });
-ok(/telegram_invalid\/bad_signature/.test(d.code) && /HTTP 400/.test(d.code) && /длина 612/.test(d.code) && /возраст 14 с/.test(d.code), 'the code line carries only safe facts: reason, size, flags, age');
-ok(!/[0-9a-f]{40,}|AA[A-Za-z0-9_-]{20,}/.test(d.code), 'no long opaque values in the code line');
+const d = m({ status: 400, code: 'telegram_invalid' });
+ok(d.code === 'telegram_invalid · HTTP 400', 'the support line is only the error code and the HTTP status');
+ok(!/длина|hash|user|возраст|bad_signature/.test(d.code), 'no diagnostic facts any more');
 console.log(`TELEGRAM MESSAGES: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

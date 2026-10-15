@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../lib/api";
-import { linkFailureMessage, type LinkFailure } from "../lib/telegramMessages";
+import { linkFailureMessage } from "../lib/telegramMessages";
 import { linkTelegram, telegramStatus, unlinkTelegram, type TelegramStatus } from "../lib/telegramApi";
 import { botLink } from "../lib/telegramBot";
 import { inTelegram, telegramInitData } from "./telegram";
@@ -26,7 +26,7 @@ export function TelegramPanel() {
 
   // the explanation stays on the screen (a toast alone disappears before it is read) and never contains a raw server message
   const fail = (e: unknown) => {
-    const m = linkFailureMessage(e instanceof ApiError ? { status: e.status, code: e.code, details: e.details as LinkFailure["details"] } : { code: "error" });
+    const m = linkFailureMessage(e instanceof ApiError ? { status: e.status, code: e.code } : { code: "error" });
     setProblem(m); toast(m.text, true);
   };
 

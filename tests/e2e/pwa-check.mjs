@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 const ORIGIN = process.env.APP || 'http://app.localhost:5173';
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--window-size=1200,900', '--remote-debugging-port=9343', `--user-data-dir=${mkdtempSync(path.join(tmpdir(), 'ld-pwa-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 3500));
+await new Promise((r) => setTimeout(r, 8000));
 const browser = await chromium.connectOverCDP('http://127.0.0.1:9343');
 const page = await browser.contexts()[0].newPage();
 const cdp = await page.context().newCDPSession(page);

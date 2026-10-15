@@ -38,7 +38,7 @@ try {
   const sess = await sessionOf('a');
   const TG = 910000000 + Math.floor(Math.random() * 9000000);
   chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--window-size=1000,900', '--remote-debugging-port=9348', `--user-data-dir=${mkdtempSync(path.join(tmpdir(), 'ld-tl-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-  await new Promise((r) => setTimeout(r, 3500));
+  await new Promise((r) => setTimeout(r, 8000));
   browser = await chromium.connectOverCDP('http://127.0.0.1:9348');
   const page = await browser.contexts()[0].newPage();
   const cdp = await page.context().newCDPSession(page);
@@ -87,7 +87,7 @@ ok((await page.locator('button:has-text("Привязать")').count()) === 1, 
   ok(/Подключить Telegram/.test(blkText) && /Откройте бота/.test(blkText) && /Привязать/.test(blkText), 'PROFILE (browser): "Подключить Telegram" with three clear steps');
   ok((await botA.getAttribute('href')) === 'https://t.me/RuslanLifeDashboardBot?start=link' && (await botA.getAttribute('target')) === '_blank' && /noopener/.test(await botA.getAttribute('rel')) && /Открыть бота/.test(await botA.innerText()), 'PROFILE (browser): the "Открыть бота" button goes to t.me/RuslanLifeDashboardBot?start=link in a new tab');
   ok(await botA.evaluate((e) => e.classList.contains('btn-primary')) && (await page.locator('section[aria-label="Telegram"] button:has-text("Привязать")').count()) === 0, 'PROFILE (browser): the bot button is the main action, no "Привязать" button where it cannot work');
-  await blk.screenshot({ path: '/private/tmp/claude-503/-Users-797RUS-Digital-product/2928adfd-8129-4a13-bced-6df67e962c22/scratchpad/profile-tg.png' });
+  await blk.scrollIntoViewIfNeeded(); await page.screenshot({ fullPage: true, path: '/private/tmp/claude-503/-Users-797RUS-Digital-product/2928adfd-8129-4a13-bced-6df67e962c22/scratchpad/profile-tg.png' });  // whole page; the block is in the lower half
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 2, mobile: true });
   await page.reload(); await page.waitForSelector('section[aria-label="Telegram"] a'); await page.waitForTimeout(500);
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= 321) && (await page.locator('section[aria-label="Telegram"] a').boundingBox()).height >= 36, 'PROFILE 320 px: no sideways scroll, the bot button is a comfortable tap target');
@@ -95,7 +95,15 @@ ok((await page.locator('button:has-text("Привязать")').count()) === 1, 
   // expired initData first
   await fresh(tgUrl('/account', signed(TG, { auth_date: String(now() - 90000) }))); await page.waitForSelector('button:has-text("Привязать")');
   await page.locator('button:has-text("Привязать")').click(); await page.waitForSelector('.toast', { timeout: 10000 });
-  ok(/устарели/.test(await page.locator('.toast').first().innerText()), 'EXPIRED data: a clear message, nothing linked');
+  const probExp = await page.locator('.tg-problem').innerText();
+  ok(/Сессия Telegram устарела\. Откройте кабинет заново через бота\./.test(probExp) && /telegram_expired · HTTP 400/.test(probExp) && !/возраст|длина|hash/.test(probExp), 'EXPIRED data: the agreed sentence stays on the screen with only the code and the HTTP status: "' + probExp.replace(/\s+/g, ' ').slice(0, 170) + '"');
+  ok(!/Something|went wrong|rate|error/i.test(probExp), 'EXPIRED data: no raw server text');
+  // data signed by ANOTHER bot token (what a rotated / mismatched token looks like)
+  await fresh(tgUrl('/account', signed(TG).replace(/hash=[0-9a-f]{64}/, 'hash=' + '0'.repeat(64)))); await page.waitForSelector('button:has-text("Привязать")');
+  await page.locator('button:has-text("Привязать")').click(); await page.waitForSelector('.tg-problem');
+  const probBad = await page.locator('.tg-problem').innerText();
+  ok(/Не удалось подтвердить данные Telegram\. Закройте и снова откройте приложение из бота\./.test(probBad) && /telegram_invalid · HTTP 400/.test(probBad) && !/bad_signature|hash|user/.test(probBad.split('Код для поддержки')[1] || ''), 'INVALID signature: the agreed sentence and only the safe code "' + probBad.replace(/\s+/g, ' ').slice(-60) + '"');
+  ok((await admin.from('telegram_links').select('link_id').eq('telegram_id', TG)).data.length === 0, 'failed attempts stored nothing');
   // real link
   await fresh(tgUrl('/account')); await page.waitForSelector('button:has-text("Привязать")');
   await page.locator('button:has-text("Привязать")').click(); await page.waitForSelector('text=Telegram привязан', { timeout: 10000 });

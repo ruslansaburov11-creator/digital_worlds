@@ -8,7 +8,7 @@ import path from 'node:path';
 const qa = JSON.parse(readFileSync('/Users/797RUS/WebSite/public/__qa.json', 'utf8'));
 const ORIGIN = 'http://app.localhost:5173';
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--window-size=1400,1000', '--remote-debugging-port=9342', `--user-data-dir=${mkdtempSync(path.join(tmpdir(), 'ld-mo-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 3500));
+await new Promise((r) => setTimeout(r, 8000));
 const browser = await chromium.connectOverCDP('http://127.0.0.1:9342');
 const page = await browser.contexts()[0].newPage();
 const cdp = await page.context().newCDPSession(page);
