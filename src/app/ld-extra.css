@@ -251,3 +251,7 @@
 .tg-steps { margin: 8px 0 0; padding-left: 20px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
 .tg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 @media (max-width: 640px) { .tg-actions { justify-content: flex-start; } .nc-row .link-btn { align-self: flex-start; } }
+
+/* a Telegram linking problem stays visible next to the button */
+.tg-problem { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(255, 77, 109, .45); border-radius: 10px; background: rgba(255, 77, 109, .08); color: var(--text); font-size: 13px; line-height: 1.45; }
+.tg-code { margin-top: 4px; color: var(--text-muted); font-size: 11px; word-break: break-word; }

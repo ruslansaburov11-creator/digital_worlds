@@ -1,23 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../lib/api";
+import { linkFailureMessage, type LinkFailure } from "../lib/telegramMessages";
 import { linkTelegram, telegramStatus, unlinkTelegram, type TelegramStatus } from "../lib/telegramApi";
 import { botLink } from "../lib/telegramBot";
 import { inTelegram, telegramInitData } from "./telegram";
 import { useToast } from "./ui";
-
-const LINK_ERRORS: Record<string, string> = {
-  telegram_taken: "Этот Telegram уже привязан к другому аккаунту. Сначала отвяжите его там.",
-  account_has_other_telegram: "К аккаунту уже привязан другой Telegram. Сначала отвяжите его.",
-  telegram_expired: "Данные Telegram устарели. Закройте Mini App и откройте его снова.",
-  telegram_invalid: "Не удалось подтвердить данные Telegram. Откройте приложение из Telegram ещё раз.",
-  telegram_not_configured: "Привязка Telegram пока не подключена.",
-};
 
 /** Account page: which Telegram (if any) is linked to this account. Linking is only possible from inside the Mini App. */
 export function TelegramPanel() {
   const toast = useToast();
   const [st, setSt] = useState<TelegramStatus | null | false>(null);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<{ text: string; code: string } | null>(null);
   const inTg = inTelegram();
 
   const load = useCallback(async () => {
@@ -30,16 +24,20 @@ export function TelegramPanel() {
   const info: TelegramStatus | null = st === false ? null : st;
   const canLink = !!info?.configured;
 
-  const fail = (e: unknown) => toast(e instanceof ApiError ? (LINK_ERRORS[e.code] ?? e.message) : "Не получилось. Попробуйте ещё раз.", true);
+  // the explanation stays on the screen (a toast alone disappears before it is read) and never contains a raw server message
+  const fail = (e: unknown) => {
+    const m = linkFailureMessage(e instanceof ApiError ? { status: e.status, code: e.code, details: e.details as LinkFailure["details"] } : { code: "error" });
+    setProblem(m); toast(m.text, true);
+  };
 
   async function link() {
     if (busy) return;
-    setBusy(true);
+    setBusy(true); setProblem(null);
     try { await linkTelegram(telegramInitData()); await load(); toast("Telegram привязан к аккаунту"); } catch (e) { fail(e); } finally { setBusy(false); }
   }
   async function unlink() {
     if (busy) return;
-    setBusy(true);
+    setBusy(true); setProblem(null);
     try { await unlinkTelegram(); await load(); toast("Telegram отвязан"); } catch (e) { fail(e); } finally { setBusy(false); }
   }
 
@@ -80,6 +78,7 @@ export function TelegramPanel() {
           {openBot("btn-primary", "Открыть бота")}
         </div>
       )}
+      {problem && <div className="tg-problem" role="alert"><div>{problem.text}</div><div className="tg-code">Код для поддержки: {problem.code}</div></div>}
     </section>
   );
 }

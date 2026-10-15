@@ -24,6 +24,8 @@ const SCRIPT = "https://telegram.org/js/telegram-web-app.js";
 /** Telegram appends launch parameters (tgWebAppData, tgWebAppPlatform...) to the URL hash; remember it for the rest of the visit */
 export function inTelegram(): boolean {
   if (typeof window === "undefined") return false;
+  // the real client: the SDK has the signed launch data. This is the surest sign, whatever the address looks like after navigation
+  if (window.Telegram?.WebApp?.initData) { try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ } return true; }
   try {
     if (/[#&]tgWebApp(Data|Platform|Version)=/.test(window.location.hash)) sessionStorage.setItem(KEY, "1");
     return sessionStorage.getItem(KEY) === "1";

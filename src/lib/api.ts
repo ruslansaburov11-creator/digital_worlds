@@ -5,10 +5,13 @@ import { functionsBase, supabase } from "./supabase";
 export class ApiError extends Error {
   status: number;
   code: string;
-  constructor(status: number, code: string, message: string) {
+  /** safe, non-secret details the server attached to the error (e.g. why a Telegram check failed) */
+  details?: unknown;
+  constructor(status: number, code: string, message: string, details?: unknown) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -35,14 +38,14 @@ export async function callApi<T = unknown>(
   } catch {
     throw new ApiError(0, "network", "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.");
   }
-  let json: { data?: T; error?: { code?: string; message?: string } } | null = null;
+  let json: { data?: T; error?: { code?: string; message?: string; details?: unknown } } | null = null;
   try {
     json = await res.json();
   } catch {
     /* not JSON */
   }
   if (!res.ok) {
-    throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? "Что-то пошло не так.");
+    throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? "Что-то пошло не так.", json?.error?.details);
   }
   return json?.data as T;
 }
