@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
 import { Products } from "../components/Products";
-import { Services } from "../components/Services";
 import { About } from "../components/About";
 import { Telegram } from "../components/Telegram";
 import { ComingSoon } from "../components/ComingSoonSection";
@@ -34,7 +33,6 @@ export function HomePage() {
       <main>
         <Hero />
         <Products />
-        <Services />
         <About />
         <Telegram />
         <ComingSoon />

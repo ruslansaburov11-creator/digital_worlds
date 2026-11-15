@@ -9,7 +9,6 @@ export const siteConfig = {
 
   nav: [
     { label: "Продукты", href: "#products" },
-    { label: "Услуги", href: "#services" },
     { label: "Обо мне", href: "#about" },
     { label: "Telegram", href: "#telegram" },
     { label: "Комьюнити", href: "#community" },
@@ -22,7 +21,6 @@ export const siteConfig = {
     description:
       "Цифровые продукты, инструменты и решения, которые помогают превращать идеи в результат.",
     primaryCta: { label: "Смотреть продукты", href: "#products" },
-    secondaryCta: { label: "Мои услуги", href: "#services" },
     tertiaryCta: { label: "Telegram", href: "#telegram" },
     // short product anchor shown under the description
     anchor: "Life Dashboard — система для привычек, задач, планирования и финансов.",
@@ -33,12 +31,6 @@ export const siteConfig = {
     title: "Шесть модулей.\nОдна система.",
     description:
       "Привычки, задачи, день, неделя, финансы и аналитика — шесть модулей одной системы. Бери по отдельности или сразу всё.",
-  },
-
-  services: {
-    eyebrow: "SERVICES",
-    title: "Услуги под ваши задачи",
-    description: "Стратегия, контент и продукт — то, что реально двигает результат.",
   },
 
   about: {
@@ -57,18 +49,10 @@ export const siteConfig = {
     cta: "Перейти в Telegram →",
   },
 
-  community: {
-    eyebrow: "COMMUNITY",
-    title: "Пространство для людей,\nкоторые создают.",
-    description: "Комьюнити находится в разработке.",
-    cta: "Скоро",
-  },
-
   education: {
     eyebrow: "EDUCATION",
     title: "Практические знания\nбез информационного шума.",
-    description: "Курсы и обучение находятся в разработке.",
-    cta: "Скоро",
+    description: "Скоро: гайды, мини-курсы и полноценные курсы.",
   },
 
   footer: {

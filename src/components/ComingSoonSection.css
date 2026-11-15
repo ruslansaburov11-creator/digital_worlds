@@ -1,78 +1,276 @@
-.soon-section {
-  padding: 40px 0 80px;
+.future-section {
+  padding: 40px 0 90px;
 }
 
-.soon-grid {
+.future-block {
+  scroll-margin-top: 100px;
+}
+
+.future-block .section-heading {
+  margin-bottom: 40px;
+}
+
+.community-block {
+  margin-top: 28px;
+}
+
+.future-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
 
-.soon-card {
+.future-reveal {
   height: 100%;
+}
+
+/* transparent panel: thin outline only, the stars show through */
+.future-card {
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 26px 28px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 26px 22px;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(245, 243, 248, 0.08);
-  background: rgba(255, 255, 255, 0.015);
-  scroll-margin-top: 110px;
+  border: 1px solid rgba(245, 243, 248, 0.1);
+  background: transparent;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
-.soon-lock {
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
+.future-card:hover {
+  border-color: rgba(181, 108, 255, 0.4);
+  box-shadow: 0 0 40px rgba(139, 61, 255, 0.1);
+}
+
+.future-icon {
+  width: 64px;
+  height: 64px;
   color: var(--purple-bright);
-  border: 1px solid rgba(139, 61, 255, 0.35);
-  background: radial-gradient(circle, rgba(139, 61, 255, 0.16), transparent 70%);
+  filter: drop-shadow(0 0 8px rgba(139, 61, 255, 0.55));
 }
 
-.soon-body {
+.future-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.future-body {
   flex: 1;
-  min-width: 0;
 }
 
-.soon-body h3 {
-  margin: 8px 0 6px;
-  font-size: 20px;
+.future-body h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1.25;
 }
 
-.soon-title-line {
-  display: block;
-}
-
-.soon-body p {
+.future-body p {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
   color: var(--muted);
 }
 
-.soon-card .status-pill {
-  flex-shrink: 0;
+.future-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(245, 243, 248, 0.08);
 }
 
-@media (max-width: 900px) {
-  .soon-grid {
+.future-price {
+  display: flex;
+  align-items: baseline;
+}
+
+.future-price-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.future-price-currency {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Community: its own wide panel */
+.future-card.wide {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 28px;
+  padding: 26px 30px;
+}
+
+.future-card.wide .future-body {
+  min-width: 0;
+}
+
+.future-card.wide .future-foot {
+  margin: 0;
+  padding: 0 0 0 28px;
+  border-top: 0;
+  border-left: 1px solid rgba(245, 243, 248, 0.08);
+  gap: 24px;
+}
+
+/* ---------- icon motion ---------- */
+.fi * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* guide: the spark twinkles, page lines breathe */
+.fi-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fiTwinkle 2.6s ease-in-out infinite;
+}
+.fi-spark.s2 {
+  animation-delay: -1.3s;
+}
+.fi-lines {
+  animation: fiBreath 3.2s ease-in-out infinite;
+}
+
+/* mini: progress line fills, the play mark pulses */
+.fi-track {
+  opacity: 0.25;
+}
+.fi-progress {
+  stroke-width: 2.4;
+  stroke-dasharray: 36;
+  animation: fiFill 4s ease-in-out infinite;
+}
+.fi-play {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fiPulse 2.4s ease-in-out infinite;
+}
+
+/* course: steps light up in turn, the star glows */
+.fi-steps {
+  stroke-dasharray: 140;
+  animation: fiDraw 5s ease-in-out infinite;
+}
+.fi-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fiTwinkle 3s ease-in-out infinite;
+}
+
+/* community: nodes pulse one after another, the core breathes */
+.fi-links {
+  opacity: 0.5;
+}
+.fi-ring {
+  opacity: 0.6;
+}
+.fi-node {
+  fill: rgba(181, 108, 255, 0.25);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fiPulse 3s ease-in-out infinite;
+}
+.fi-node.n2 { animation-delay: -0.6s; }
+.fi-node.n3 { animation-delay: -1.2s; }
+.fi-node.n4 { animation-delay: -1.8s; }
+.fi-node.n5 { animation-delay: -2.4s; }
+.fi-core {
+  fill: rgba(181, 108, 255, 0.45);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fiPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes fiTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes fiBreath {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes fiFill {
+  0% { stroke-dashoffset: 36; }
+  70%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes fiPulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes fiDraw {
+  0% { stroke-dashoffset: 140; }
+  60%, 100% { stroke-dashoffset: 0; }
+}
+
+/* only while the section is on screen */
+.future-section[data-paused="true"] .future-icon * {
+  animation-play-state: paused;
+}
+
+@media (max-width: 960px) {
+  .future-grid {
     grid-template-columns: 1fr;
+  }
+
+  .future-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .future-card .future-foot {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .future-card.wide {
+    grid-template-columns: auto 1fr;
+    padding: 24px 22px;
+  }
+
+  .future-card.wide .future-foot {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding: 18px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(245, 243, 248, 0.08);
+    justify-content: space-between;
   }
 }
 
 @media (max-width: 520px) {
-  .soon-card {
-    flex-wrap: wrap;
+  .future-card,
+  .future-card.wide {
+    grid-template-columns: 1fr;
     padding: 22px 20px;
   }
-  .soon-body {
-    flex-basis: 100%;
-    order: 3;
+  .future-icon {
+    width: 56px;
+    height: 56px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .future-icon *,
+  .future-icon {
+    animation: none !important;
+  }
+  .fi-progress,
+  .fi-steps {
+    stroke-dashoffset: 0;
+  }
+}
+
+.future-block .section-heading h2 {
+  white-space: pre-line;
 }

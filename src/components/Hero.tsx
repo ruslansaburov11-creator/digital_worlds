@@ -125,9 +125,6 @@ export function Hero() {
             <a href={siteConfig.hero.primaryCta.href} className="btn btn-primary">
               {siteConfig.hero.primaryCta.label}
             </a>
-            <a href={siteConfig.hero.secondaryCta.href} className="btn">
-              {siteConfig.hero.secondaryCta.label}
-            </a>
             <a href={siteConfig.hero.tertiaryCta.href} className="btn btn-ghost">
               {siteConfig.hero.tertiaryCta.label}
             </a>

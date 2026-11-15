@@ -1,42 +1,64 @@
+import { useRef } from "react";
 import { siteConfig } from "../data/siteConfig";
+import { education, community } from "../data/futureProducts";
+import type { FutureProduct } from "../data/futureProducts";
+import { FutureIcon } from "./FutureIcon";
 import { ScrollReveal } from "./ScrollReveal";
+import { usePauseOffscreen } from "../hooks/usePauseOffscreen";
 import "./ComingSoonSection.css";
 
-const items = [
-  { id: "community", ...siteConfig.community },
-  { id: "education", ...siteConfig.education },
-];
-
-// Community and Education are not launched yet: two compact cards in one section,
-// so they do not take a whole screen each. The ids keep the #community / #education nav anchors working.
-export function ComingSoon() {
+function FutureCard({ item, wide = false }: { item: FutureProduct; wide?: boolean }) {
   return (
-    <section className="section soon-section">
-      <div className="container soon-grid">
-        {items.map((item) => (
-          <ScrollReveal key={item.id}>
-            <div id={item.id} className="soon-card">
-              <span className="soon-lock" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="5" y="11" width="14" height="9" rx="2" />
-                  <path d="M8 11V7a4 4 0 018 0v4" />
-                </svg>
-              </span>
-              <div className="soon-body">
-                <span className="eyebrow">{item.eyebrow}</span>
-                <h3>
-                  {item.title.split("\n").map((line, i) => (
-                    <span key={i} className="soon-title-line">
-                      {line}
-                    </span>
-                  ))}
-                </h3>
-                <p>{item.description}</p>
-              </div>
-              <span className="status-pill soon">{item.cta}</span>
-            </div>
+    <div className={`future-card${wide ? " wide" : ""}`}>
+      <span className="future-icon">
+        <FutureIcon type={item.icon} />
+      </span>
+      <div className="future-body">
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </div>
+      <div className="future-foot">
+        <span className="future-price">
+          <span className="future-price-value">{item.price}</span>
+          <span className="future-price-currency">
+            {" "}₽{item.period}
+          </span>
+        </span>
+        <span className="status-pill soon">Скоро</span>
+      </div>
+    </div>
+  );
+}
+
+// Education (three directions) and Community are not launched yet: they are shown with their prices,
+// status "Скоро" and no payment. Transparent panels, so the starfield shows through.
+export function ComingSoon() {
+  const ref = useRef<HTMLElement>(null);
+  usePauseOffscreen(ref);
+
+  return (
+    <section ref={ref} className="section future-section">
+      <div className="container">
+        <div id="education" className="future-block">
+          <ScrollReveal className="section-heading">
+            <span className="eyebrow">{siteConfig.education.eyebrow}</span>
+            <h2>{siteConfig.education.title}</h2>
+            <p>{siteConfig.education.description}</p>
           </ScrollReveal>
-        ))}
+          <div className="future-grid">
+            {education.map((item) => (
+              <ScrollReveal key={item.id} className="future-reveal">
+                <FutureCard item={item} />
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+
+        <div id="community" className="future-block community-block">
+          <ScrollReveal>
+            <FutureCard item={community} wide />
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );
