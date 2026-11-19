@@ -1,0 +1,8 @@
+appId: com.ruslanvale.aistudio
+productName: RuslanVale AI Studio
+directories: { output: dist }
+files: ['out/**', 'package.json']
+asarUnpack: ['node_modules/ffmpeg-static/**', 'node_modules/ffprobe-static/**']
+mac:
+  category: public.app-category.video
+  target: [{ target: dmg, arch: [arm64, x64] }]

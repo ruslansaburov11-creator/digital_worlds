@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-bg-0 text-zinc-200 font-sans text-[13px] select-none overflow-hidden; }
+input, textarea, select { @apply select-text; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { @apply bg-bg-4 rounded; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@layer components {
+  .btn { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bg-3 hover:bg-bg-4 border border-line text-zinc-100 transition disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply bg-accent hover:bg-accent-hi border-transparent text-white; }
+  .btn-danger { @apply hover:bg-red-900/50 hover:border-bad text-bad; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .field { @apply w-full bg-bg-1 border border-line rounded-md px-2.5 py-1.5 text-zinc-100 outline-none focus:border-accent; }
+  .label { @apply block text-[11px] uppercase tracking-wide text-zinc-500 mb-1; }
+  .panel-title { @apply text-[11px] uppercase tracking-wider text-zinc-500 font-semibold px-3 py-2; }
+  .card { @apply bg-bg-2 border border-line rounded-lg; }
+}
