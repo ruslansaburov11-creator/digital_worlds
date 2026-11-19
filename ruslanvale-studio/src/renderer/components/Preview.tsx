@@ -132,7 +132,7 @@ export function Preview() {
           <button data-testid="play" className="btn btn-primary btn-icon w-9 h-9 rounded-full" data-tip={playing ? 'Пауза (Пробел)' : 'Воспроизвести (Пробел)'} aria-label={playing ? 'Пауза' : 'Воспроизвести'} onClick={toggle} disabled={!total}>
             {playing ? <Pause className="fill-current" /> : <Play className="fill-current ml-0.5" />}</button>
           <button className="btn btn-ghost btn-icon btn-sm" data-tip="Следующая сцена (↓)" aria-label="Следующая сцена" onClick={() => jump(1)} disabled={!total}><SkipForward /></button>
-          <div className="ml-2 font-mono text-sm tabular" data-testid="timecode"><span className="text-fg">{fmtTC(time)}</span><span className="text-fg-subtle"> / {fmtTC(total)}</span></div>
+          <div className="ml-2 font-mono text-sm tabular whitespace-nowrap" data-testid="timecode"><span className="text-fg">{fmtTC(time)}</span><span className="text-fg-subtle"> / {fmtTC(total)}</span></div>
           <div className="ml-auto flex items-center gap-1">
             <select aria-label="Масштаб предпросмотра" data-tip="Масштаб кадра" className="select h-7 w-[96px] text-sm" value={zoom} onChange={(e) => setZoom(+e.target.value)}>
               {ZOOMS.map((z) => <option key={z.v} value={z.v}>{z.l}</option>)}

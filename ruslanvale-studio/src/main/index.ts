@@ -21,7 +21,7 @@ app.commandLine.appendSwitch('disable-background-networking')
 app.commandLine.appendSwitch('disable-component-update')
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'rvmedia', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: false } }
+  { scheme: 'rvmedia', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: false } }
 ])
 
 // ---- security: only allow known provider ids to hold keys ----

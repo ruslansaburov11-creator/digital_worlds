@@ -34,7 +34,12 @@ async function launch() {
   const page = await app.firstWindow()
   page.on('dialog', (d: any) => d.accept())
   page.on('pageerror', (e: Error) => { console.error('PAGE ERROR', e); errors.push(String(e)) })
-  await page.setViewportSize({ width: 1500, height: 920 })
+  page.on('console', (m: any) => {
+    // Chromium's own CSP-in-dev notice is not an app error; everything else at error/warning level counts.
+    if ((m.type() === 'error' || m.type() === 'warning') && !/Electron Security Warning/.test(m.text())) { console.error('CONSOLE', m.type(), m.text()); errors.push(m.text()) }
+  })
+  await app.evaluate(({ BrowserWindow }: any) => BrowserWindow.getAllWindows()[0].setContentSize(1500, 920))
+  await page.waitForFunction(() => window.innerWidth === 1500)
   return { app, page }
 }
 const errors: string[] = []
@@ -142,9 +147,69 @@ await page.waitForSelector('[data-testid=context-menu]')
 await page.keyboard.press('Escape')
 ok('7. музыка и SFX на шкале')
 
+// ---- sync: Sound Studio mixer ↔ properties ↔ timeline ----
+await page.click('[data-testid=clip-music]')
+await page.waitForSelector('[data-testid=props-clip]')
+await page.locator('[data-testid=clip-volume]').fill('0.8')
+await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=mixer-strip]')].some((e) => e.textContent!.includes('80%')))
+const fadeSliders = page.locator('[data-testid=props-clip] input[type=range]')
+await fadeSliders.nth(1).fill('3') // Fade in 3 s
+await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=mixer-strip]')].some((e) => e.textContent!.includes('3.0')))
+assert.ok(await page.locator('[data-testid=clip-music] svg path').count() >= 1, 'fade ramp drawn on the timeline')
+// SFX placement: anchored to the selected scene; dragging it to scene 1 re-anchors
+const sfxBox = (await page.locator('[data-testid=clip-sfx]').boundingBox())!
+const scene1Box = (await page.locator('[data-testid=tl-scene]').nth(0).boundingBox())!
+await page.mouse.move(sfxBox.x + 10, sfxBox.y + sfxBox.height / 2)
+await page.mouse.down()
+await page.mouse.move(scene1Box.x + 30, sfxBox.y + sfxBox.height / 2, { steps: 8 })
+await page.mouse.up()
+await page.waitForSelector('[data-testid=props-clip]')
+assert.ok((await page.textContent('[data-testid=props-clip]'))!.includes('От начала сцены 1'), 'SFX re-anchored to scene 1')
+ok('7b. громкость/fade синхронны в микшере, свойствах и на шкале; SFX перетаскивается и привязывается к сцене')
+
+// ---- sync: Scene Studio duration → timeline width + preview total ----
+await page.click('[data-testid=nav-scenes]')
+await page.locator('[data-testid=scene-card]').nth(1).click()
+const w0 = (await page.locator('[data-testid=tl-scene]').nth(1).boundingBox())!.width
+const total0 = await page.textContent('[data-testid=timecode]')
+const durInput = page.locator('[data-testid=scene-detail] input.input.tabular').first()
+await durInput.fill('8'); await durInput.press('Enter')
+await page.waitForFunction((t: string | null) => document.querySelector('[data-testid=timecode]')!.textContent !== t, total0)
+const w1 = (await page.locator('[data-testid=tl-scene]').nth(1).boundingBox())!.width
+assert.ok(w1 > w0 * 1.6, `timeline block grew ${w0} → ${w1}`)
+assert.equal(await page.inputValue('[data-testid=prop-duration]'), '8')
+await durInput.fill('4'); await durInput.press('Enter')
+// clicking a timeline scene moves the preview to its start and selects it everywhere
+await page.locator('[data-testid=tl-scene]').nth(2).click()
+assert.ok((await page.textContent('[data-testid=props-scene]'))!.includes('Сцена 3 из 3'))
+assert.ok((await page.textContent('[data-testid=timecode]'))!.startsWith('00:06:'), await page.textContent('[data-testid=timecode]') ?? '')
+assert.equal(await page.getAttribute('[data-testid=scene-card] >> nth=2', 'aria-selected'), 'true')
+ok('7c. Scene Studio ↔ Timeline ↔ Preview ↔ Properties синхронизированы')
+
+// ---- every screen opens and shows its header ----
+for (const [nav, title] of [['script', 'Script Studio'], ['scenes', 'Scene Studio'], ['visual', 'Visual Studio'], ['voice', 'Voice Studio'], ['sound', 'Sound Studio'], ['export', 'Export Studio'], ['settings', 'Настройки']]) {
+  await page.click(`[data-testid=nav-${nav}]`)
+  await page.waitForSelector(`h1:has-text("${title}")`)
+}
+await page.click('[data-testid=nav-dashboard]')
+await page.waitForSelector('[data-testid=start-screen]')
+await page.click('[data-testid=nav-sound]')
+ok('7d. навигация: все 8 экранов открываются')
+
 // 8. preview: play and watch the timecode advance
+// instrument media playback (test-only) to prove preview audio really plays
+await page.evaluate(() => {
+  const w = window as any; w.__media = []
+  const orig = HTMLMediaElement.prototype.play
+  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { if (!w.__media.includes(this)) w.__media.push(this); return orig.call(this) }
+})
+await page.keyboard.press('Home')
 await page.click('[data-testid=play]')
 await page.waitForTimeout(1500)
+const audioState = await page.evaluate(() => (window as any).__media.filter((e: HTMLMediaElement) => e instanceof HTMLAudioElement)
+  .map((e: HTMLAudioElement) => ({ src: e.currentSrc.slice(0, 40), t: e.currentTime, err: e.error?.code ?? null, paused: e.paused })))
+console.log('   audio elements:', JSON.stringify(audioState))
+assert.ok(audioState.some((a: any) => a.src.startsWith('rvmedia://') && a.t > 0.5 && a.err === null && !a.paused), 'voice/music actually play in preview')
 const tc = await page.textContent('[data-testid=timecode]')
 await page.click('[data-testid=play]')
 assert.ok(!tc!.startsWith('00:00:00'), 'timecode advanced: ' + tc)
@@ -183,10 +248,13 @@ ok(`9b. 1920x1080 экспорт: ${i2.duration.toFixed(1)} с`)
 // 10. restart and continue
 const scenesBefore = await (async () => { await page.click('[data-testid=nav-scenes]'); return page.locator('[data-testid=scene-card]').count() })()
 await page.waitForFunction(() => document.querySelector('[data-testid=save-state]')?.getAttribute('data-state') === 'saved')
+// close guard: edit and close immediately (before the 500 ms autosave) — nothing may be lost
+await page.fill('[data-testid=project-title]', 'E2E Horror ✓')
 await app.close()
 ;({ app, page } = await launch())
 await page.waitForSelector('[data-testid=project-card]')
-await page.locator('[data-testid=project-card]', { hasText: 'E2E Horror' }).click()
+await page.locator('[data-testid=project-card]', { hasText: 'E2E Horror ✓' }).click()
+assert.equal(await page.inputValue('[data-testid=project-title]'), 'E2E Horror ✓')
 await page.waitForSelector('[data-testid=scene-card]')
 assert.equal(await page.locator('[data-testid=scene-card]').count(), scenesBefore)
 assert.equal(await page.locator('[data-testid=tl-scene]').count(), 3)
@@ -202,13 +270,15 @@ assert.ok(loaded, 'images load via rvmedia:// after restart')
 await page.screenshot({ path: path.join(shots, '09-after-restart.png') })
 // different window sizes: no horizontal overflow of the app shell
 for (const [w, h] of [[1100, 700], [1920, 1080], [1366, 768]]) {
-  await page.setViewportSize({ width: w, height: h })
-  await page.waitForTimeout(150)
+  // real OS window resize (not viewport emulation)
+  await app.evaluate(({ BrowserWindow }: any, [ww, hh]: number[]) => { const b = BrowserWindow.getAllWindows()[0]; b.setMinimumSize(800, 600); b.setContentSize(ww, hh) }, [w, h])
+  await page.waitForFunction(([ww]: number[]) => window.innerWidth === ww, [w])
+  await page.waitForTimeout(200)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || document.body.scrollWidth > window.innerWidth)
   assert.equal(overflow, false, `horizontal overflow at ${w}x${h}`)
   await page.screenshot({ path: path.join(shots, `10-size-${w}x${h}.png`) })
 }
-await page.setViewportSize({ width: 1500, height: 920 })
+await app.evaluate(({ BrowserWindow }: any) => BrowserWindow.getAllWindows()[0].setContentSize(1500, 920))
 ok('10. после перезапуска проект, сцены, медиа и аудиоклипы на месте')
 
 // vertical export
@@ -222,6 +292,7 @@ const i3 = await probe(out3)
 assert.equal(i3.width, 1080); assert.equal(i3.height, 1920)
 ok('11. вертикальный 1080x1920 экспорт')
 
-assert.deepEqual(errors, [])
+assert.deepEqual(errors, [], 'console must be clean')
+ok('12. консоль без ошибок и предупреждений')
 await app.close()
 console.log('\nE2E OK. Файлы:', work)
