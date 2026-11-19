@@ -43,7 +43,19 @@ const ok = (m: string) => console.log('✔', m)
 
 let { app, page } = await launch()
 await page.waitForSelector('[data-testid=new-project]')
-await page.screenshot({ path: path.join(shots, '01-dashboard.png') })
+await page.screenshot({ path: path.join(shots, '00-start-empty.png') })
+// template → project with prepared scenes
+await page.click('[data-testid=start-tpl-horror]')
+await page.waitForSelector('[data-testid=new-project-form]')
+await page.screenshot({ path: path.join(shots, '01-new-project-modal.png') })
+await page.fill('[data-testid=project-name]', 'Из шаблона')
+await page.click('[data-testid=create-project]')
+await page.waitForSelector('[data-testid=scene-card]')
+assert.equal(await page.locator('[data-testid=scene-card]').count(), 5)
+ok('шаблон Horror создал проект с 5 сценами')
+await page.click('[data-testid=nav-dashboard]')
+await page.waitForSelector('[data-testid=project-card]')
+await page.screenshot({ path: path.join(shots, '01b-start-with-projects.png') })
 
 // 2. create project
 await page.click('[data-testid=new-project]')
@@ -62,14 +74,24 @@ assert.equal(await page.locator('[data-testid=scene-card]').count(), 3)
 ok('3-4. сценарий импортирован, создано 3 сцены')
 
 // scene editing: add + delete + reorder
+const titles = () => page.locator('[data-testid=scene-card-title]').allInnerTexts()
 await page.click('[data-testid=add-scene]')
 assert.equal(await page.locator('[data-testid=scene-card]').count(), 4)
-await page.locator('[data-testid=delete-scene]').last().click()
+await page.click('[data-testid=delete-scene]') // deletes the newly added (selected) scene
+await page.click('[data-testid=confirm-ok]')
 assert.equal(await page.locator('[data-testid=scene-card]').count(), 3)
-await page.locator('[data-testid=scene-card]').nth(2).locator('button[title="Выше"]').click()
-assert.equal(await page.locator('[data-testid=scene-title]').nth(1).inputValue(), 'Дверь')
-await page.locator('[data-testid=scene-card]').nth(2).locator('button[title="Выше"]').click() // restore order: Лес, Дом, Дверь
-assert.equal(await page.locator('[data-testid=scene-title]').nth(1).inputValue(), 'Дом')
+await page.locator('[data-testid=scene-card]').nth(2).click()
+await page.click('button[aria-label="Переместить выше"]')
+assert.deepEqual(await titles(), ['Лес', 'Дверь', 'Дом'])
+await page.locator('[data-testid=scene-card]').nth(2).click()
+await page.click('button[aria-label="Переместить выше"]') // restore: Лес, Дом, Дверь
+assert.deepEqual(await titles(), ['Лес', 'Дом', 'Дверь'])
+// edit narration in the detail panel and see it on the card
+await page.locator('[data-testid=scene-card]').nth(0).click()
+await page.fill('[data-testid=scene-title]', 'Лес ночью')
+assert.equal((await titles())[0], 'Лес ночью')
+await page.fill('[data-testid=scene-title]', 'Лес')
+await page.screenshot({ path: path.join(shots, '02-scene-studio.png') })
 ok('4. добавление/удаление/смена порядка сцен')
 
 // 5. visuals
@@ -84,7 +106,7 @@ for (let i = 0; i < 3; i++) {
   await page.locator('[data-testid=visual-scene]').nth(i).click()
   await page.locator('[data-testid=asset]').nth(i).click()
 }
-await page.screenshot({ path: path.join(shots, '02-visual.png') })
+await page.screenshot({ path: path.join(shots, '03-visual.png') })
 ok('5. изображения и видео импортированы и привязаны к сценам')
 
 // 6. voice
@@ -95,6 +117,7 @@ await page.waitForFunction(() => document.querySelectorAll('[data-testid=voice-s
 await page.locator('[data-testid=voice-select]').nth(0).selectOption({ index: 1 })
 await page.locator('[data-testid=voice-select]').nth(1).selectOption({ index: 2 })
 await page.locator('[data-testid=fit-voice]').first().click()
+await page.screenshot({ path: path.join(shots, '04-voice.png') })
 ok('6. озвучка импортирована и привязана')
 
 // 7. music + sfx
@@ -103,11 +126,20 @@ await stubOpen(app, [path.join(fx, 'music.mp3'), path.join(fx, 'boom.wav')])
 await page.click('[data-testid=import-audio]')
 await page.waitForFunction(() => document.querySelectorAll('[data-testid=audio-asset]').length === 4)
 const names = await page.locator('[data-testid=audio-asset]').allInnerTexts()
-const mi = names.findIndex((n: string) => n.includes("music.mp3")); const bi = names.findIndex((n: string) => n.includes("boom.wav"))
+const mi = names.findIndex((n: string) => /MP3/.test(n)); const bi = names.findIndex((n: string) => /^boom/m.test(n))
 await page.locator('[data-testid=add-music]').nth(mi).click()
 await page.locator('[data-testid=add-sfx]').nth(bi).click()
 await page.waitForSelector('[data-testid=clip-music]'); await page.waitForSelector('[data-testid=clip-sfx]')
-await page.screenshot({ path: path.join(shots, '03-sound-timeline.png') })
+await page.screenshot({ path: path.join(shots, '05-sound-mixer.png') })
+assert.equal(await page.locator('[data-testid=mixer-strip]').count(), 2)
+// select the music clip on the timeline → clip properties (mixer panel) on the right
+await page.click('[data-testid=clip-music]')
+await page.waitForSelector('[data-testid=props-clip]')
+await page.locator('[data-testid=clip-volume]').fill('0.5')
+// context menu on a timeline scene
+await page.locator('[data-testid=tl-scene]').nth(1).click({ button: 'right' })
+await page.waitForSelector('[data-testid=context-menu]')
+await page.keyboard.press('Escape')
 ok('7. музыка и SFX на шкале')
 
 // 8. preview: play and watch the timecode advance
@@ -115,17 +147,23 @@ await page.click('[data-testid=play]')
 await page.waitForTimeout(1500)
 const tc = await page.textContent('[data-testid=timecode]')
 await page.click('[data-testid=play]')
-assert.ok(!tc!.startsWith('00:00.0'), 'timecode advanced: ' + tc)
-await page.screenshot({ path: path.join(shots, '04-preview.png') })
+assert.ok(!tc!.startsWith('00:00:00'), 'timecode advanced: ' + tc)
+await page.click('[data-testid=tl-scene] >> nth=0')
+await page.screenshot({ path: path.join(shots, '06-editor.png') })
+// keyboard: shortcuts dialog
+await page.keyboard.press('?')
+await page.waitForSelector('[role=dialog][aria-label="Горячие клавиши"]')
+await page.screenshot({ path: path.join(shots, '07-shortcuts.png') })
+await page.keyboard.press('Escape')
 ok('8. предпросмотр воспроизводится: ' + tc)
 
 // 9. export (real ffmpeg)
 await page.click('[data-testid=nav-export]')
 await app.evaluate(({ dialog }: any, f: string) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }) }, out)
-await page.selectOption('[data-testid=export-quality]', 'draft')
+await page.getByRole('tab', { name: 'Черновик' }).click()
 await page.click('[data-testid=export-start]')
 await page.waitForFunction(() => /Видео сохранено|Ошибка/.test(document.querySelector('[data-testid=export-status]')?.textContent ?? ''), null, { timeout: 120000 })
-await page.screenshot({ path: path.join(shots, '05-export.png') })
+await page.screenshot({ path: path.join(shots, '08-export.png') })
 const st = await page.textContent('[data-testid=export-status]')
 assert.ok(st!.includes('Видео сохранено'), st ?? '')
 const info = await probe(out)
@@ -133,7 +171,7 @@ assert.equal(info.width, 960); assert.equal(info.height, 540); assert.ok(info.ha
 ok(`9. MP4 экспортирован (${info.width}x${info.height}, ${info.duration.toFixed(1)} с) ${fs.statSync(out).size} байт`)
 
 // full-quality 1080p export too
-await page.selectOption('[data-testid=export-quality]', 'standard')
+await page.getByRole('tab', { name: 'Стандарт' }).click()
 const out2 = path.join(work, 'result1080.mp4')
 await app.evaluate(({ dialog }: any, f: string) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }) }, out2)
 await page.click('[data-testid=export-start]')
@@ -144,12 +182,11 @@ ok(`9b. 1920x1080 экспорт: ${i2.duration.toFixed(1)} с`)
 
 // 10. restart and continue
 const scenesBefore = await (async () => { await page.click('[data-testid=nav-scenes]'); return page.locator('[data-testid=scene-card]').count() })()
-await page.waitForFunction(() => document.querySelector('[data-testid=save-state]')?.textContent === 'Сохранено')
+await page.waitForFunction(() => document.querySelector('[data-testid=save-state]')?.getAttribute('data-state') === 'saved')
 await app.close()
 ;({ app, page } = await launch())
 await page.waitForSelector('[data-testid=project-card]')
-assert.ok((await page.textContent('[data-testid=project-card]'))!.includes('E2E Horror'))
-await page.click('[data-testid=project-card]')
+await page.locator('[data-testid=project-card]', { hasText: 'E2E Horror' }).click()
 await page.waitForSelector('[data-testid=scene-card]')
 assert.equal(await page.locator('[data-testid=scene-card]').count(), scenesBefore)
 assert.equal(await page.locator('[data-testid=tl-scene]').count(), 3)
@@ -157,18 +194,26 @@ assert.equal(await page.locator('[data-testid=clip-music]').count(), 1)
 assert.equal(await page.locator('[data-testid=clip-sfx]').count(), 1)
 // media still loads after restart (custom protocol)
 const loaded = await page.evaluate(async () => {
-  const imgs = [...document.querySelectorAll('[data-testid=tl-scene] img')] as HTMLImageElement[]
+  const imgs = [...document.querySelectorAll('[data-testid=scene-card] img')] as HTMLImageElement[]
   await Promise.all(imgs.map((i) => i.decode().catch(() => {})))
   return imgs.length > 0 && imgs.every((i) => i.naturalWidth > 0)
 })
 assert.ok(loaded, 'images load via rvmedia:// after restart')
-await page.screenshot({ path: path.join(shots, '06-after-restart.png') })
+await page.screenshot({ path: path.join(shots, '09-after-restart.png') })
+// different window sizes: no horizontal overflow of the app shell
+for (const [w, h] of [[1100, 700], [1920, 1080], [1366, 768]]) {
+  await page.setViewportSize({ width: w, height: h })
+  await page.waitForTimeout(150)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || document.body.scrollWidth > window.innerWidth)
+  assert.equal(overflow, false, `horizontal overflow at ${w}x${h}`)
+  await page.screenshot({ path: path.join(shots, `10-size-${w}x${h}.png`) })
+}
+await page.setViewportSize({ width: 1500, height: 920 })
 ok('10. после перезапуска проект, сцены, медиа и аудиоклипы на месте')
 
 // vertical export
 await page.click('[data-testid=nav-export]')
-await page.selectOption('[data-testid=export-format]', '9:16')
-await page.selectOption('[data-testid=export-quality]', 'standard')
+await page.click('[data-testid="format-9:16"]')
 const out3 = path.join(work, 'vertical.mp4')
 await app.evaluate(({ dialog }: any, f: string) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }) }, out3)
 await page.click('[data-testid=export-start]')

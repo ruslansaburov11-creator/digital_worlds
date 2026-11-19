@@ -2,9 +2,13 @@ import { create } from 'zustand'
 import { produce } from 'immer'
 import type { AudioClip, ExportProgress, MediaAsset, Project, ProjectSummary, Scene } from '../shared/types'
 import { newScene, uid } from '../shared/model'
+import { splitScript } from '../core/script'
 
 export type ModuleId = 'dashboard' | 'script' | 'scenes' | 'visual' | 'voice' | 'sound' | 'export' | 'settings'
 export type SaveState = 'saved' | 'dirty' | 'saving' | 'error'
+export type ToastKind = 'info' | 'success' | 'warning' | 'error'
+export interface Toast { id: number; kind: ToastKind; text: string }
+let toastId = 0
 
 interface State {
   summaries: ProjectSummary[]
@@ -13,15 +17,16 @@ interface State {
   sceneId: string | null
   clipId: string | null
   saveState: SaveState
-  toast: { kind: 'info' | 'error'; text: string } | null
+  toasts: Toast[]
   exportProgress: ExportProgress | null
 
   setModule(m: ModuleId): void
   selectScene(id: string | null): void
   selectClip(id: string | null): void
-  say(text: string, kind?: 'info' | 'error'): void
+  say(text: string, kind?: ToastKind): void
+  dismiss(id: number): void
   refreshList(): Promise<void>
-  createProject(name: string, type: Project['videoType'], format?: Project['format']): Promise<void>
+  createProject(name: string, type: Project['videoType'], format?: Project['format'], script?: string): Promise<void>
   openProject(id: string): Promise<void>
   closeProject(): Promise<void>
   removeProject(id: string): Promise<void>
@@ -42,27 +47,35 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined
 
 export const useStore = create<State>((set, get) => ({
   summaries: [], project: null, module: 'dashboard', sceneId: null, clipId: null,
-  saveState: 'saved', toast: null, exportProgress: null,
+  saveState: 'saved', toasts: [], exportProgress: null,
 
   setModule: (module) => set({ module }),
   selectScene: (sceneId) => set({ sceneId, clipId: null }),
   selectClip: (clipId) => set({ clipId }),
   say: (text, kind = 'info') => {
-    set({ toast: { kind, text } })
-    setTimeout(() => get().toast?.text === text && set({ toast: null }), kind === 'error' ? 8000 : 3500)
+    const id = ++toastId
+    set((s) => ({ toasts: [...s.toasts.filter((t) => t.text !== text), { id, kind, text }].slice(-3) }))
+    setTimeout(() => get().dismiss(id), kind === 'error' ? 9000 : 3800)
   },
+  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
   refreshList: async () => set({ summaries: await window.studio.projects.list() }),
-  createProject: async (name, type, format) => {
+  createProject: async (name, type, format, script) => {
+    await get().flush()
     const p = await window.studio.projects.create(name, type, format)
+    if (script) {
+      p.script = script
+      p.scenes = splitScript(script)
+      await window.studio.projects.save(p)
+    }
     await get().refreshList()
-    set({ project: p, module: 'script', sceneId: null, clipId: null, saveState: 'saved' })
+    set({ project: p, module: p.scenes.length ? 'scenes' : 'script', sceneId: p.scenes[0]?.id ?? null, clipId: null, saveState: 'saved' })
   },
   openProject: async (id) => {
     await get().flush()
     const p = await window.studio.projects.open(id)
     if (!p) return get().say('Проект не найден', 'error')
-    set({ project: p, module: 'scenes', sceneId: p.scenes[0]?.id ?? null, clipId: null, saveState: 'saved' })
+    set({ project: p, module: p.scenes.length ? 'scenes' : 'script', sceneId: p.scenes[0]?.id ?? null, clipId: null, saveState: 'saved' })
   },
   closeProject: async () => {
     await get().flush()

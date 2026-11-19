@@ -13,6 +13,8 @@ import type { MediaAsset, MediaKind, Project } from '../shared/types'
 let db: Database
 let win: BrowserWindow | null = null
 let currentExport: ExportHandle | null = null
+let allowClose = false
+let closeTimer: ReturnType<typeof setTimeout> | undefined
 
 // Privacy: no background network traffic from Chromium (component updater, field trials, etc.)
 app.commandLine.appendSwitch('disable-background-networking')
@@ -28,14 +30,33 @@ const providerIds = new Set(PROVIDERS.map((p) => p.id))
 function createWindow() {
   win = new BrowserWindow({
     width: 1500, height: 920, minWidth: 1100, minHeight: 700,
-    backgroundColor: '#0e0f13',
+    backgroundColor: '#090710',
     title: 'RuslanVale AI Studio',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    trafficLightPosition: { x: 18, y: 17 },
     webPreferences: {
       preload: path.join(import.meta.dirname, '../preload/index.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true
     }
   })
+  // Never lose work: before the window closes, the renderer flushes its pending save and reports back.
+  win.on('close', async (e) => {
+    if (allowClose) return
+    e.preventDefault()
+    if (currentExport) {
+      const r = await dialog.showMessageBox(win!, {
+        type: 'warning', buttons: ['Продолжить экспорт', 'Прервать и закрыть'], defaultId: 0, cancelId: 0,
+        message: 'Идёт экспорт видео', detail: 'Если закрыть приложение, экспорт будет прерван.'
+      })
+      if (r.response !== 1) return
+      currentExport.cancel()
+    }
+    win!.webContents.send('app:before-close')
+    clearTimeout(closeTimer)
+    // renderer unresponsive → do not trap the user
+    closeTimer = setTimeout(() => { allowClose = true; win?.close() }, 5000)
+  })
+  win.on('closed', () => { win = null; allowClose = false })
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url)
     return { action: 'deny' }
@@ -158,6 +179,19 @@ function registerIpc() {
   })
   ipcMain.handle('secrets:remove', (_e, provider: string) => { if (providerIds.has(provider)) db.deleteSecret(provider) })
 
+  ipcMain.handle('app:close-ready', async (_e, saved: boolean) => {
+    clearTimeout(closeTimer)
+    if (!win) return
+    if (!saved) {
+      const r = await dialog.showMessageBox(win, {
+        type: 'warning', buttons: ['Не закрывать', 'Закрыть без сохранения'], defaultId: 0, cancelId: 0,
+        message: 'Не удалось сохранить последние изменения', detail: 'Если закрыть окно сейчас, последние изменения проекта будут потеряны.'
+      })
+      if (r.response !== 1) return
+    }
+    allowClose = true
+    win.close()
+  })
   ipcMain.handle('providers:list', () => PROVIDERS)
   ipcMain.handle('system:info', () => {
     let ff = 'не найден'

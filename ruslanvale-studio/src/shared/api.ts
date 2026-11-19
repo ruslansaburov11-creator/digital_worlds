@@ -10,6 +10,7 @@ export interface SystemInfo {
 }
 
 export interface StudioApi {
+  platform: string
   projects: {
     list(): Promise<ProjectSummary[]>
     create(name: string, type: VideoType, format?: FrameFormat): Promise<Project>
@@ -41,6 +42,11 @@ export interface StudioApi {
   }
   providers: { list(): Promise<ProviderInfo[]> }
   system: { info(): Promise<SystemInfo> }
+  app: {
+    /** Main process asks the renderer to save before the window closes. */
+    onBeforeClose(cb: () => void): () => void
+    closeReady(saved: boolean): Promise<void>
+  }
 }
 
 declare global {

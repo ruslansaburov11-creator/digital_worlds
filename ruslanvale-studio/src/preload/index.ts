@@ -4,6 +4,7 @@ import type { StudioApi } from '../shared/api'
 const inv = (ch: string, ...a: unknown[]) => ipcRenderer.invoke(ch, ...a)
 
 const api: StudioApi = {
+  platform: process.platform,
   projects: {
     list: () => inv('projects:list'),
     create: (n, t, f) => inv('projects:create', n, t, f),
@@ -36,7 +37,15 @@ const api: StudioApi = {
     remove: (p) => inv('secrets:remove', p)
   },
   providers: { list: () => inv('providers:list') },
-  system: { info: () => inv('system:info') }
+  system: { info: () => inv('system:info') },
+  app: {
+    onBeforeClose: (cb) => {
+      const h = () => cb()
+      ipcRenderer.on('app:before-close', h)
+      return () => ipcRenderer.removeListener('app:before-close', h)
+    },
+    closeReady: (saved) => inv('app:close-ready', saved)
+  }
 }
 
 contextBridge.exposeInMainWorld('studio', api)

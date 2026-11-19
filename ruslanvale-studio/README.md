@@ -41,4 +41,6 @@ tests/          unit/integration + tests/e2e (Electron)
 docs/           ARCHITECTURE.md, LIMITATIONS.md
 ```
 
-Подробности: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), ограничения: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Подробности: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), дизайн-система: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), ограничения: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+Горячие клавиши: `?` в приложении (Пробел — play, ←/→ — кадр, ↑/↓ — сцены, ⌘S, ⌘D, Delete, ⌘1…7, F — полный экран).

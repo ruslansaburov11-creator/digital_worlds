@@ -38,6 +38,7 @@ export function installDevStub() {
   }
 
   const api: StudioApi = {
+    platform: 'browser',
     projects: {
       list: async () => summaries(),
       create: async (n, t, f) => { const p = newProject(n, t, f); projects.set(p.id, structuredClone(p)); return p },
@@ -77,6 +78,7 @@ export function installDevStub() {
       { id: 'anthropic', name: 'Anthropic Claude', kind: ['llm'], status: 'planned', keyLabel: 'API key', docsUrl: '', description: 'Разбивка сценария на сцены.' },
       { id: 'elevenlabs', name: 'ElevenLabs', kind: ['voice'], status: 'planned', keyLabel: 'xi-api-key', docsUrl: '', description: 'Синтез озвучки.' }
     ] },
+    app: { onBeforeClose: () => () => {}, closeReady: async () => {} },
     system: { info: async () => ({ version: 'dev', ffmpeg: 'browser stub', platform: 'browser', dataDir: '(memory)', encryptionAvailable: false }) }
   }
   window.studio = api
