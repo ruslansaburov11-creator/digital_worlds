@@ -18,6 +18,7 @@ jobs:
       matrix:
         arch: [arm64, x64]
     runs-on: macos-latest
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: ruslanvale-studio
@@ -57,7 +58,8 @@ jobs:
           APP=$(ls -d dist/mac*/*.app | head -1)
           FF="$APP/Contents/Resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg"
           lipo -archs "$FF"
-          lipo -archs "$FF" | grep -qw "${{ matrix.arch }}"
+          WANT=${{ matrix.arch }}; [ "$WANT" = x64 ] && WANT=x86_64
+          lipo -archs "$FF" | grep -qw "$WANT"
           if [ "${{ matrix.arch }}" = arm64 ]; then "$FF" -hide_banner -version | head -1; fi
           codesign --verify --deep "$APP" && echo "codesign ad-hoc OK"
 
