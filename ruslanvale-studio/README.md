@@ -3,7 +3,17 @@
 Локальное настольное приложение для сборки видео (BYOK — свои API-ключи, без облака и подписок).
 **Electron + React + TypeScript + Tailwind + SQLite (`node:sqlite`) + FFmpeg.**
 
-## Как запустить на Mac
+## Установка готовой сборки (.dmg)
+
+Установщик собирает GitHub Actions (workflow «Studio — macOS build») при каждом пуше в ветку.
+1. GitHub → вкладка **Actions** → последний зелёный запуск «Studio — macOS build» → раздел **Artifacts**.
+2. Скачайте `RuslanVale-AI-Studio-mac-arm64` (Mac на M1–M4) или `…-x64` (Mac на Intel), распакуйте zip, откройте `.dmg`
+   и перетащите приложение в «Программы».
+3. Сборка не подписана сертификатом Apple, поэтому при первом запуске macOS её заблокирует.
+   Откройте «Системные настройки → Конфиденциальность и безопасность → Всё равно открыть»
+   или выполните в Терминале: `xattr -cr "/Applications/RuslanVale AI Studio.app"`.
+
+## Как запустить из исходников на Mac
 
 Нужен Node.js 22+ (https://nodejs.org). В Терминале:
 

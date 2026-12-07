@@ -1,0 +1,69 @@
+# Builds the RuslanVale AI Studio macOS installer (.dmg) for Apple Silicon and Intel.
+# The result is a private workflow artifact (download from the run page), not a public release.
+name: Studio — macOS build
+
+on:
+  push:
+    branches: ['claude/ruslanvale-ai-studio-stage-1-mcrvsb']
+    paths: ['ruslanvale-studio/**', '.github/workflows/studio-mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ruslanvale-studio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ruslanvale-studio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and unit tests (real FFmpeg renders)
+        if: matrix.arch == 'arm64'
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Use Intel FFmpeg binary for the x64 build
+        if: matrix.arch == 'x64'
+        run: |
+          rm -f node_modules/ffmpeg-static/ffmpeg
+          npm_config_arch=x64 node node_modules/ffmpeg-static/install.js
+
+      - name: Build and package (ad-hoc signed, not notarized)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm run build
+          npx electron-builder --mac dmg --${{ matrix.arch }} -c.mac.identity=- -c.dmg.sign=false
+
+      - name: Verify bundled FFmpeg architecture
+        run: |
+          APP=$(ls -d dist/mac*/*.app | head -1)
+          FF="$APP/Contents/Resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg"
+          lipo -archs "$FF"
+          lipo -archs "$FF" | grep -qw "${{ matrix.arch }}"
+          if [ "${{ matrix.arch }}" = arm64 ]; then "$FF" -hide_banner -version | head -1; fi
+          codesign --verify --deep "$APP" && echo "codesign ad-hoc OK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RuslanVale-AI-Studio-mac-${{ matrix.arch }}
+          path: ruslanvale-studio/dist/*.dmg
+          retention-days: 30
+          if-no-files-found: error
