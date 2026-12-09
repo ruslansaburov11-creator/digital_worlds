@@ -21,6 +21,11 @@ const api: StudioApi = {
     url: (pid, rel) => `rvmedia://${pid}/${rel.split('/').map(encodeURIComponent).join('/')}`
   },
   script: { pickFile: () => inv('script:pickFile') },
+  autobuild: {
+    pickFolder: () => inv('autobuild:pick'),
+    rescan: () => inv('autobuild:rescan'),
+    build: (profileId, name, format) => inv('autobuild:build', profileId, name, format)
+  },
   exporter: {
     start: (p) => inv('export:start', p),
     cancel: () => inv('export:cancel'),

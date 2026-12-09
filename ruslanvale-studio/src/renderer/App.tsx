@@ -11,6 +11,7 @@ import { Timeline } from './components/Timeline'
 import { Properties } from './components/Properties'
 import { ConfirmHost, ContextMenuHost, Splitter, Toasts, TooltipLayer } from './components/ui'
 import { NewProjectModal, ShortcutsModal } from './components/Dialogs'
+import { AutoBuildModal } from './components/AutoBuild'
 import { StartScreen } from './modules/StartScreen'
 import { ScriptStudio } from './modules/ScriptStudio'
 import { SceneStudio } from './modules/SceneStudio'
@@ -118,6 +119,7 @@ export function App() {
         )}
       </div>
       <NewProjectModal />
+      <AutoBuildModal />
       <ShortcutsModal />
       <ConfirmHost />
       <ContextMenuHost />

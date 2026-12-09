@@ -3,6 +3,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Caption fonts: the same files FFmpeg/libass uses for the export, so the preview matches the MP4. */
+@font-face { font-family: 'RV Caption Oswald'; src: url('../../resources/fonts/Oswald_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'RV Caption Inter'; src: url('../../resources/fonts/Inter_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+
 html, body, #root { height: 100%; }
 body {
   @apply bg-bg text-fg font-sans text-base antialiased select-none overflow-hidden;

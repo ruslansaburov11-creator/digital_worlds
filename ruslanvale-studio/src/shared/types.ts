@@ -100,6 +100,19 @@ export interface ExportSettings {
   fps: 30
 }
 
+export type SubtitleFont = 'Oswald' | 'Inter'
+/** Burned-in captions. Same settings drive the preview overlay and the FFmpeg (libass) render. */
+export interface SubtitleStyle {
+  enabled: boolean
+  font: SubtitleFont
+  size: number // % of frame height
+  color: string // #RRGGBB
+  outline: string // #RRGGBB
+  position: 'bottom' | 'middle'
+  uppercase: boolean
+  maxWords: number // words per caption
+}
+
 export interface Project {
   id: string
   name: string
@@ -110,6 +123,9 @@ export interface Project {
   assets: MediaAsset[]
   audioClips: AudioClip[]
   exportSettings: ExportSettings
+  subtitles: SubtitleStyle
+  /** Niche profile used by auto-assembly (informational). */
+  profileId?: string
   createdAt: number
   updatedAt: number
   schemaVersion: 1

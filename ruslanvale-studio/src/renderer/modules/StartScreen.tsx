@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { ArrowRight, Clapperboard, Download, FileText, Image, Mic, MoreHorizontal, Plus, RectangleHorizontal, RectangleVertical, Trash2, FolderOpen } from 'lucide-react'
+import { ArrowRight, Clapperboard, Download, FileText, Image, Mic, MoreHorizontal, Plus, RectangleHorizontal, RectangleVertical, Trash2, FolderOpen, Wand2 } from 'lucide-react'
 import { VIDEO_TYPES } from '../../shared/types'
 import { TEMPLATES } from '../../shared/templates'
 import { useStore } from '../store'
@@ -42,6 +42,7 @@ export function StartScreen() {
           </div>
           <div className="flex gap-2">
             {project && <button className="btn btn-lg" onClick={() => useStore.getState().setModule('scenes')}>Вернуться к «{project.name.slice(0, 24)}»</button>}
+            <button data-testid="start-autobuild" className="btn btn-lg" onClick={() => useUi.setState({ autobuild: true })} data-tip="Картинки, озвучка и музыка из папки → готовый ролик по профилю ниши"><Wand2 />Собрать из папки</button>
             <button data-testid="new-project" className="btn btn-primary btn-lg" onClick={() => newProject()}><Plus />Новый проект</button>
           </div>
         </div>

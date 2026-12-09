@@ -1,9 +1,29 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, ImageOff } from 'lucide-react'
 import type { Project, Scene } from '../../shared/types'
 import { effectiveTransition, findAsset, fmtTime, sceneStarts, totalDuration } from '../../shared/model'
 import { useStore } from '../store'
 import { cameraAt, engine, usePlay } from '../playback'
+import { buildCues, CAPTION_LINE_RATIO, captionBottom, cueAt } from '../../shared/subtitles'
+
+/** Caption overlay; geometry mirrors core/subtitles.toAss (size, outline and margins as fractions of frame height). */
+function Captions({ project, time, width, height }: { project: Project; time: number; width: number; height: number }) {
+  const st = project.subtitles
+  const cues = useMemo(() => (st.enabled ? buildCues(project) : []), [st.enabled, st.maxWords, project.scenes, project.assets])
+  const cue = cueAt(cues, time)
+  if (!cue) return null
+  const line = (height * st.size) / 100 // libass "font size" = full line height
+  const ratio = CAPTION_LINE_RATIO[st.font] ?? 1.43
+  const o = Math.max(1, line * 0.09)
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]
+  return (
+    <div data-testid="caption" className="absolute text-center pointer-events-none" style={{
+      left: width * 0.08, right: width * 0.08, bottom: height * captionBottom(st),
+      fontFamily: st.font === 'Oswald' ? "'RV Caption Oswald'" : "'RV Caption Inter'", fontWeight: st.font === 'Oswald' ? 700 : 800,
+      fontSize: line / ratio, lineHeight: ratio, textWrap: 'balance', color: st.color, textShadow: dirs.map(([x, y]) => `${x * o}px ${y * o}px 0 ${st.outline}`).join(',')
+    }}>{st.uppercase ? cue.text.toLocaleUpperCase('ru-RU') : cue.text}</div>
+  )
+}
 
 function SceneLayer({ project, scene, progress, opacity, live }: { project: Project; scene: Scene; progress: number; opacity: number; live: boolean }) {
   const asset = scene.mediaSource === 'local' ? findAsset(project, scene.mediaAssetId) : undefined
@@ -69,6 +89,7 @@ export function Stage({ project, width, height }: { project: Project; width: num
     <div className="relative bg-black overflow-hidden shadow-[0_0_0_1px_rgb(255_255_255/0.06)]" data-testid="stage" style={box}>
       {prev && <SceneLayer project={project} scene={prev} progress={prevProgress} opacity={1} live={false} />}
       <SceneLayer project={project} scene={scene} progress={local / durWithTail} opacity={fading ? local / tr : 1} live />
+      <Captions project={project} time={time} width={width} height={height} />
     </div>
   )
 }

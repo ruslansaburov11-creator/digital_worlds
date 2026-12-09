@@ -9,6 +9,17 @@ export interface SystemInfo {
   encryptionAvailable: boolean
 }
 
+/** What auto-assembly found in the chosen folder (file names only). */
+export interface FolderSummary {
+  folder: string
+  name: string
+  manifest: boolean
+  scenes: { key: string; visual?: string; visualKind?: 'image' | 'video'; voice?: string; text?: string }[]
+  music?: string
+  warnings: string[]
+  ignored: string[]
+}
+
 export interface StudioApi {
   platform: string
   projects: {
@@ -28,6 +39,12 @@ export interface StudioApi {
   }
   script: {
     pickFile(): Promise<{ name: string; text: string } | null>
+  }
+  autobuild: {
+    /** Native folder picker; the chosen folder is remembered in the main process. */
+    pickFolder(): Promise<FolderSummary | null>
+    rescan(): Promise<FolderSummary | null>
+    build(profileId: string, name: string, format: FrameFormat): Promise<Project>
   }
   exporter: {
     start(p: Project): Promise<ExportProgress>

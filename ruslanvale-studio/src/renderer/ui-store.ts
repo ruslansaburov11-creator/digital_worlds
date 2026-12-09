@@ -25,8 +25,9 @@ interface UiState {
   menu: { x: number; y: number; items: MenuItem[] } | null
   newProject: { templateId?: string } | null
   shortcuts: boolean
+  autobuild: boolean
 }
-export const useUi = create<UiState>(() => ({ confirm: null, menu: null, newProject: null, shortcuts: false }))
+export const useUi = create<UiState>(() => ({ confirm: null, menu: null, newProject: null, shortcuts: false, autobuild: false }))
 
 export function confirmDialog(o: Omit<ConfirmReq, 'resolve'>): Promise<boolean> {
   return new Promise((resolve) => useUi.setState({ confirm: { ...o, resolve } }))

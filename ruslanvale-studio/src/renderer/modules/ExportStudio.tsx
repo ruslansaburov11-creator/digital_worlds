@@ -4,13 +4,60 @@ import { findAsset, frameSize, totalDuration } from '../../shared/model'
 import { useStore } from '../store'
 import { fmtDur } from '../lib'
 import { ModuleHeader } from '../components/Workspace'
-import { Tabs } from '../components/ui'
+import { Slider, Tabs } from '../components/ui'
+import { buildCues } from '../../shared/subtitles'
+import type { SubtitleStyle } from '../../shared/types'
 
 const QUALITY = [
   { id: 'draft', label: 'Черновик', note: 'Половинное разрешение, быстро — для проверки' },
   { id: 'standard', label: 'Стандарт', note: 'Полное разрешение, CRF 20 — для публикации' },
   { id: 'high', label: 'Высокое', note: 'CRF 17, медленнее — максимум качества' }
 ] as const
+
+function SubtitlesCard() {
+  const { project, edit } = useStore()
+  if (!project) return null
+  const st = project.subtitles
+  const set = (patch: Partial<SubtitleStyle>) => edit((p) => { Object.assign(p.subtitles, patch) })
+  const cues = st.enabled ? buildCues(project).length : 0
+  const hasText = project.scenes.some((s) => s.narration.trim())
+  return (
+    <section className="card p-5 space-y-4" data-testid="subtitles-card">
+      <div className="flex items-center gap-3">
+        <span className="font-semibold">Субтитры</span>
+        <label className="ml-auto flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" data-testid="subs-enabled" className="accent-[rgb(var(--primary))] w-4 h-4" checked={st.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
+          Вшить в видео
+        </label>
+      </div>
+      {!hasText && <p className="hint">Субтитры строятся из текста озвучки сцен — сейчас текста нет.</p>}
+      {st.enabled && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block"><span className="label">Шрифт</span>
+              <select className="select" data-testid="subs-font" value={st.font} onChange={(e) => set({ font: e.target.value as SubtitleStyle['font'] })}>
+                <option value="Oswald">Oswald — узкий, кино</option>
+                <option value="Inter">Inter ExtraBold — крупный, Shorts</option>
+              </select></label>
+            <div><span className="label">Положение</span>
+              <Tabs value={st.position} onChange={(v) => set({ position: v })} items={[{ id: 'bottom', label: 'Внизу' }, { id: 'middle', label: 'Ниже центра' }]} /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Slider label="Размер" testId="subs-size" min={3} max={10} step={0.1} value={st.size} onChange={(v) => set({ size: v })} fmt={(v) => `${v.toFixed(1)}%`} />
+            <Slider label="Слов в строке" testId="subs-words" min={1} max={12} step={1} value={st.maxWords} onChange={(v) => set({ maxWords: v })} fmt={(v) => String(v)} />
+          </div>
+          <div className="flex items-center gap-5 text-sm">
+            <label className="flex items-center gap-2">Цвет <input type="color" aria-label="Цвет текста" value={st.color} onChange={(e) => set({ color: e.target.value.toUpperCase() })} className="w-8 h-6 bg-transparent" /></label>
+            <label className="flex items-center gap-2">Обводка <input type="color" aria-label="Цвет обводки" value={st.outline} onChange={(e) => set({ outline: e.target.value.toUpperCase() })} className="w-8 h-6 bg-transparent" /></label>
+            <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="w-4 h-4" checked={st.uppercase} onChange={(e) => set({ uppercase: e.target.checked })} />ПРОПИСНЫЕ</label>
+            <span className="ml-auto text-xs text-fg-subtle tabular" data-testid="subs-count">{cues} титров</span>
+          </div>
+          <p className="hint">Время титров распределяется по длине озвучки сцены. Вид в предпросмотре совпадает с итоговым MP4.</p>
+        </>
+      )}
+    </section>
+  )
+}
 
 export function ExportStudio() {
   const { project, edit, exportProgress, flush } = useStore()
@@ -61,6 +108,8 @@ export function ExportStudio() {
                 <p className="hint mt-2">{QUALITY.find((x) => x.id === q)?.note}</p>
               </div>
             </section>
+
+            <SubtitlesCard />
 
             <section className="card p-5" data-testid="export-issues">
               <div className="flex items-center gap-2 mb-3"><span className="font-semibold">Проверка проекта</span>

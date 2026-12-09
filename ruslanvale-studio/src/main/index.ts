@@ -7,6 +7,9 @@ import { FILTERS, importMedia, kindOf, resolveAsset } from '../core/media'
 import { ffmpegVersion, waveform } from '../core/ffmpeg'
 import { runExport, type ExportHandle } from '../core/export'
 import { PROVIDERS } from '../core/providers/registry'
+import { assembleProject, scanFolder, type FolderScan } from '../core/autobuild'
+import { getProfile } from '../shared/profiles'
+import type { FolderSummary } from '../shared/api'
 import { newProject } from '../shared/model'
 import type { MediaAsset, MediaKind, Project } from '../shared/types'
 
@@ -15,6 +18,24 @@ let win: BrowserWindow | null = null
 let currentExport: ExportHandle | null = null
 let allowClose = false
 let closeTimer: ReturnType<typeof setTimeout> | undefined
+/** Folder chosen by the user in the auto-assembly dialog (only this folder can be read). */
+let buildDir: string | null = null
+
+/** Caption fonts ship as extraResources in the packaged app. */
+function fontsDir(): string {
+  return app.isPackaged ? path.join(process.resourcesPath, 'fonts') : path.join(app.getAppPath(), 'resources', 'fonts')
+}
+
+function summarize(s: FolderScan): FolderSummary {
+  const base = (f?: string) => (f ? path.basename(f) : undefined)
+  return {
+    folder: s.dir, name: s.name, manifest: s.manifest, music: base(s.music), warnings: s.warnings, ignored: s.ignored,
+    scenes: s.scenes.map((x) => ({
+      key: x.key, visual: base(x.visual), voice: base(x.voice), text: x.text?.slice(0, 160),
+      visualKind: x.visual ? (kindOf(x.visual) === 'video' ? 'video' : 'image') : undefined
+    }))
+  }
+}
 
 // Privacy: no background network traffic from Chromium (component updater, field trials, etc.)
 app.commandLine.appendSwitch('disable-background-networking')
@@ -145,6 +166,29 @@ function registerIpc() {
     return { name: path.basename(f), text: fs.readFileSync(f, 'utf8') }
   })
 
+  ipcMain.handle('autobuild:pick', async () => {
+    const r = await dialog.showOpenDialog(win!, { title: 'Папка с материалами для сборки', properties: ['openDirectory'] })
+    if (r.canceled || !r.filePaths[0]) return null
+    buildDir = r.filePaths[0]
+    return summarize(scanFolder(buildDir))
+  })
+  ipcMain.handle('autobuild:rescan', () => (buildDir ? summarize(scanFolder(buildDir)) : null))
+  ipcMain.handle('autobuild:build', async (_e, profileId: string, name: string, format: '16:9' | '9:16') => {
+    if (!buildDir) throw new Error('Сначала выберите папку')
+    const scan = scanFolder(buildDir)
+    let pid: string | null = null
+    try {
+      const p = await assembleProject(scan, getProfile(profileId), { name: String(name ?? ''), format: format === '9:16' ? '9:16' : '16:9' },
+        (id, abs) => { pid = id; return importMedia(db.projectDir(id), abs) })
+      db.saveProject(p)
+      return p
+    } catch (e) {
+      // do not leave half-copied files behind
+      if (pid && !db.getProject(pid)) fs.rmSync(db.projectDir(pid), { recursive: true, force: true })
+      throw e
+    }
+  })
+
   ipcMain.handle('export:start', async (_e, p: Project) => {
     if (currentExport) return { phase: 'error', percent: 0, message: 'Экспорт уже выполняется' }
     const r = await dialog.showSaveDialog(win!, {
@@ -153,7 +197,7 @@ function registerIpc() {
     })
     if (r.canceled || !r.filePath) return { phase: 'cancelled', percent: 0, message: 'Отменено' }
     db.saveProject(p) // make sure what is exported is what is saved
-    currentExport = runExport(p, db.projectDir(p.id), r.filePath, (pr) => win?.webContents.send('export:progress', pr))
+    currentExport = runExport(p, db.projectDir(p.id), r.filePath, (pr) => win?.webContents.send('export:progress', pr), { fontsDir: fontsDir() })
     try {
       return await currentExport.promise
     } finally {

@@ -1,4 +1,4 @@
-import type { AudioClip, Camera, CameraPreset, ColorGrade, FrameFormat, MediaAsset, Project, Scene, VideoType } from './types'
+import type { AudioClip, Camera, CameraPreset, ColorGrade, FrameFormat, MediaAsset, Project, Scene, SubtitleStyle, VideoType } from './types'
 import { VIDEO_TYPES } from './types'
 
 let counter = 0
@@ -21,6 +21,10 @@ export function cameraFromPreset(preset: CameraPreset): Camera {
 }
 
 export const DEFAULT_COLOR: ColorGrade = { brightness: 0, contrast: 1, saturation: 1 }
+
+export const DEFAULT_SUBTITLES: SubtitleStyle = {
+  enabled: false, font: 'Inter', size: 5.5, color: '#FFFFFF', outline: '#000000', position: 'bottom', uppercase: false, maxWords: 6
+}
 
 export function newScene(partial: Partial<Scene> = {}): Scene {
   return {
@@ -52,6 +56,7 @@ export function newProject(name: string, videoType: VideoType, format?: FrameFor
     assets: [],
     audioClips: [],
     exportSettings: { quality: 'standard', fps: 30 },
+    subtitles: { ...DEFAULT_SUBTITLES },
     createdAt: now,
     updatedAt: now,
     schemaVersion: 1
@@ -114,5 +119,6 @@ export function normalizeProject(raw: any): Project {
   p.audioClips = p.audioClips ?? []
   p.exportSettings = { ...{ quality: 'standard', fps: 30 }, ...(p.exportSettings ?? {}) } as Project['exportSettings']
   p.script = p.script ?? ''
+  p.subtitles = { ...DEFAULT_SUBTITLES, ...(p.subtitles ?? {}) }
   return p
 }

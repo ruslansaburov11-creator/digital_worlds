@@ -28,6 +28,8 @@ interface State {
   refreshList(): Promise<void>
   createProject(name: string, type: Project['videoType'], format?: Project['format'], script?: string): Promise<void>
   openProject(id: string): Promise<void>
+  /** Opens a project created in the main process (auto-assembly) for review. */
+  adoptProject(p: Project): Promise<void>
   closeProject(): Promise<void>
   removeProject(id: string): Promise<void>
   edit(fn: (p: Project) => void): void
@@ -76,6 +78,11 @@ export const useStore = create<State>((set, get) => ({
     const p = await window.studio.projects.open(id)
     if (!p) return get().say('Проект не найден', 'error')
     set({ project: p, module: p.scenes.length ? 'scenes' : 'script', sceneId: p.scenes[0]?.id ?? null, clipId: null, saveState: 'saved' })
+  },
+  adoptProject: async (p) => {
+    await get().flush()
+    await get().refreshList()
+    set({ project: p, module: 'scenes', sceneId: p.scenes[0]?.id ?? null, clipId: null, saveState: 'saved' })
   },
   closeProject: async () => {
     await get().flush()

@@ -5,6 +5,8 @@ import type { ExportProgress, Project, Scene } from '../shared/types'
 import { clipStart, effectiveTransition, findAsset, frameSize, sceneStarts, totalDuration } from '../shared/model'
 import { resolveBinaries } from './ffmpeg'
 import { resolveAsset } from './media'
+import { buildCues } from '../shared/subtitles'
+import { filterPath, toAss, writeSubtitleBundle } from './subtitles'
 
 const FPS = 30
 const f = (n: number, d = 4) => String(Number(n.toFixed(d)))
@@ -46,7 +48,12 @@ function colorFilter(s: Scene): string | null {
  *  - A transition INTO scene i cross-fades during the first t seconds of scene i; to make that possible the
  *    previous scene's clip is rendered t seconds longer (its tail) and overlapped via xfade/concat.
  */
-export function buildExportPlan(project: Project, projectDir: string, outFile: string): ExportPlan {
+export interface PlanOptions {
+  /** ASS captions file + folder with its font (see core/subtitles). */
+  subtitles?: { assPath: string; fontsDir: string }
+}
+
+export function buildExportPlan(project: Project, projectDir: string, outFile: string, opts: PlanOptions = {}): ExportPlan {
   const warnings: string[] = []
   const scenes = project.scenes
   if (scenes.length === 0) throw new Error('В проекте нет сцен — нечего экспортировать.')
@@ -114,7 +121,10 @@ export function buildExportPlan(project: Project, projectDir: string, outFile: s
     }
     cur = out
   }
-  filters.push(`[${cur}]trim=duration=${f(total)},setpts=PTS-STARTPTS[vout]`)
+  const subs = opts.subtitles
+    ? `,subtitles=filename='${filterPath(opts.subtitles.assPath)}':fontsdir='${filterPath(opts.subtitles.fontsDir)}'`
+    : ''
+  filters.push(`[${cur}]trim=duration=${f(total)},setpts=PTS-STARTPTS${subs}[vout]`)
 
   // ---- audio ----
   const audioLabels: string[] = []
@@ -189,15 +199,37 @@ export interface ExportHandle {
   cancel: () => void
 }
 
+export interface RunOptions {
+  /** Folder with the bundled caption fonts (resources/fonts). Required when the project has subtitles enabled. */
+  fontsDir?: string
+}
+
 export function runExport(
-  project: Project, projectDir: string, outFile: string, onProgress: (p: ExportProgress) => void
+  project: Project, projectDir: string, outFile: string, onProgress: (p: ExportProgress) => void, opts: RunOptions = {}
 ): ExportHandle {
   const { ffmpeg } = resolveBinaries()
   let child: ChildProcess | null = null
   let cancelled = false
   const promise = (async (): Promise<ExportProgress> => {
     onProgress({ phase: 'preparing', percent: 0, message: 'Подготовка…' })
-    const plan = buildExportPlan(project, projectDir, outFile)
+    let subsDir: string | undefined
+    let planOpts: PlanOptions = {}
+    const cues = project.subtitles?.enabled ? buildCues(project) : []
+    if (cues.length) {
+      if (!opts.fontsDir) throw new Error('Не найдена папка шрифтов для субтитров.')
+      const { width, height } = frameSize(project.format, project.exportSettings.quality)
+      const b = writeSubtitleBundle(toAss(cues, project.subtitles, width, height), project.subtitles, opts.fontsDir)
+      subsDir = b.dir
+      planOpts = { subtitles: { assPath: b.assPath, fontsDir: b.dir } }
+    }
+    const cleanup = () => { if (subsDir) fs.rmSync(subsDir, { recursive: true, force: true }) }
+    let plan: ExportPlan
+    try {
+      plan = buildExportPlan(project, projectDir, outFile, planOpts)
+    } catch (e) {
+      cleanup()
+      throw e
+    }
     fs.mkdirSync(path.dirname(outFile), { recursive: true })
     // Write to a temp name and rename on success, so an old file is never left half-overwritten.
     const tmp = outFile + '.part.mp4'
@@ -219,8 +251,9 @@ export function runExport(
         }
       })
       child.stderr!.on('data', (d: Buffer) => { stderr = (stderr + d.toString()).slice(-4000) })
-      child.on('error', (e) => resolve({ phase: 'error', percent: 0, message: String(e) }))
+      child.on('error', (e) => { cleanup(); resolve({ phase: 'error', percent: 0, message: String(e) }) })
       child.on('close', (code) => {
+        cleanup()
         if (cancelled) {
           fs.rmSync(tmp, { force: true })
           const r: ExportProgress = { phase: 'cancelled', percent: 0, message: 'Экспорт отменён' }

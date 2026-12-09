@@ -68,6 +68,11 @@ export function installDevStub() {
         inp.click()
       })
     },
+    autobuild: {
+      pickFolder: async () => { throw new Error('Сборка из папки доступна только в приложении (браузерная заглушка).') },
+      rescan: async () => null,
+      build: async () => { throw new Error('Сборка из папки доступна только в приложении.') }
+    },
     exporter: {
       start: async () => ({ phase: 'error', percent: 0, message: 'Экспорт доступен только в приложении Electron (браузерная заглушка).' }),
       cancel: async () => {}, reveal: async () => {},

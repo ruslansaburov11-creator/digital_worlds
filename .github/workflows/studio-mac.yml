@@ -61,6 +61,7 @@ jobs:
           WANT=${{ matrix.arch }}; [ "$WANT" = x64 ] && WANT=x86_64
           lipo -archs "$FF" | grep -qw "$WANT"
           if [ "${{ matrix.arch }}" = arm64 ]; then "$FF" -hide_banner -version | head -1; fi
+          ls "$APP/Contents/Resources/fonts/Oswald_700Bold.ttf" "$APP/Contents/Resources/fonts/Inter_800ExtraBold.ttf"
           codesign --verify --deep "$APP" && echo "codesign ad-hoc OK"
 
       - uses: actions/upload-artifact@v4
