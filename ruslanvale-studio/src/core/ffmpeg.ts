@@ -9,12 +9,27 @@ function unpacked(p: string): string {
   return p.replace('app.asar' + (process.platform === 'win32' ? '\\' : '/'), 'app.asar.unpacked' + (process.platform === 'win32' ? '\\' : '/'))
 }
 
-function works(bin: string): boolean {
+/**
+ * 'slow' = still running when the timeout hit. On macOS the very first run of a freshly installed binary
+ * is scanned by Gatekeeper/XProtect and can take many seconds; that is not a missing FFmpeg.
+ */
+function check(bin: string): 'ok' | 'slow' | 'fail' {
   try {
-    return spawnSync(bin, ['-version'], { timeout: 10000 }).status === 0
+    const r = spawnSync(bin, ['-version'], { timeout: 60000 })
+    if (r.status === 0) return 'ok'
+    if (r.error && (r.error as NodeJS.ErrnoException).code === 'ETIMEDOUT') return 'slow'
+    return 'fail'
   } catch {
-    return false
+    return 'fail'
   }
+}
+
+/** A file path that exists is accepted if it runs or is merely slow on first start; bare names must run. */
+function usable(c: string): boolean {
+  const isPath = c.includes('/') || c.includes('\\')
+  if (isPath && !fs.existsSync(c)) return false
+  const r = check(c)
+  return r === 'ok' || (isPath && r === 'slow')
 }
 
 let cache: { ffmpeg: string; ffprobe: string } | null = null
@@ -36,8 +51,8 @@ export function resolveBinaries(): { ffmpeg: string; ffprobe: string } {
   } catch { /* not installed */ }
   candidatesF.push('ffmpeg', '/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg')
   candidatesP.push('ffprobe', '/opt/homebrew/bin/ffprobe', '/usr/local/bin/ffprobe')
-  const ffmpeg = candidatesF.find((c) => (c.includes('/') || c.includes('\\') ? fs.existsSync(c) : true) && works(c))
-  const ffprobe = candidatesP.find((c) => (c.includes('/') || c.includes('\\') ? fs.existsSync(c) : true) && works(c))
+  const ffmpeg = candidatesF.find(usable)
+  const ffprobe = candidatesP.find(usable)
   if (!ffmpeg || !ffprobe) throw new Error('FFmpeg/ffprobe не найдены. Переустановите приложение или установите FFmpeg (brew install ffmpeg).')
   cache = { ffmpeg, ffprobe }
   return cache
