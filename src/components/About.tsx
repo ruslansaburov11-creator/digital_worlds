@@ -11,8 +11,8 @@ export function About() {
           <h2>{siteConfig.about.title}</h2>
           <span className="about-handle">{siteConfig.handle}</span>
           <p>{siteConfig.about.description}</p>
-          <a href="/free/digital-map" className="btn btn-primary">
-            Получить Digital Map →
+          <a href="/free" className="btn btn-primary">
+            Бесплатные материалы →
           </a>
         </ScrollReveal>
       </div>

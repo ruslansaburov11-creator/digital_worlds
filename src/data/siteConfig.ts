@@ -13,6 +13,7 @@ export const siteConfig = {
     { label: "Telegram", href: "#telegram" },
     { label: "Комьюнити", href: "#community" },
     { label: "Обучение", href: "#education" },
+    { label: "Бесплатно", href: "/free" },
   ],
 
   hero: {
