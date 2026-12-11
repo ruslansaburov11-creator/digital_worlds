@@ -1,6 +1,7 @@
 import { GlobalStars } from "./components/GlobalStars";
 import { HomePage } from "./pages/HomePage";
 import { FreeResourcePage } from "./pages/FreeResourcePage";
+import { FreeLibraryPage } from "./pages/FreeLibraryPage";
 import { LegalPage } from "./pages/LegalPage";
 import { appUrl } from "./lib/surface";
 import { captureFirstTouch } from "./lib/attribution";
@@ -11,6 +12,7 @@ import { useReducedMotion } from "./hooks/useReducedMotion";
 // library — plain pathname matching keeps the bundle lean.
 const LEGAL_PATH = /^\/legal\/(offer|privacy|consent)\/?$/;
 const FREE_RESOURCE_PATH = /^\/free\/([a-zA-Z0-9-]+)\/?$/;
+const FREE_LIBRARY_PATH = /^\/free\/?$/;
 
 captureFirstTouch();
 
@@ -33,11 +35,12 @@ function App() {
   if (legalMatch) return <LegalPage slug={legalMatch[1] as "offer" | "privacy" | "consent"} />;
 
   const freeResourceMatch = window.location.pathname.match(FREE_RESOURCE_PATH);
+  const freeLibrary = FREE_LIBRARY_PATH.test(window.location.pathname);
 
   return (
     <>
       <GlobalStars />
-      {freeResourceMatch ? <FreeResourcePage slug={freeResourceMatch[1]} /> : <HomePage />}
+      {freeResourceMatch ? <FreeResourcePage slug={freeResourceMatch[1]} /> : freeLibrary ? <FreeLibraryPage /> : <HomePage />}
     </>
   );
 }

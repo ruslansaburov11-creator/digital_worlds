@@ -1,0 +1,26 @@
+// Free materials library: every entry is well-formed, links are unique, related materials exist.
+import { readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+const src = readFileSync(new URL('../src/data/freeMaterials.ts', import.meta.url), 'utf8');
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : fail++; if (!c) console.log('FAIL: ' + m); };
+const slugs = [...src.matchAll(/^\s{4}slug: "([^"]+)"/gm)].map((m) => m[1]);
+const ids = [...src.matchAll(/^\s{4}id: "([^"]+)"/gm)].map((m) => m[1]);
+const cats = [...src.matchAll(/^\s{4}category: "([^"]+)"/gm)].map((m) => m[1]);
+const covers = [...src.matchAll(/^\s{4}cover: "([^"]+)"/gm)].map((m) => m[1]);
+const related = [...src.matchAll(/^\s{4}related: \[([^\]]*)\]/gm)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+ok(slugs.length >= 2 && slugs.length === ids.length && ids.length === cats.length, 'every material has slug, id, category');
+ok(new Set(slugs).size === slugs.length, 'slugs are unique');
+ok(new Set(ids).size === ids.length, 'ids are unique');
+ok(slugs.every((s) => /^[a-z0-9-]+$/.test(s) && s.length <= 64), 'slugs fit the URL pattern and the database check');
+ok(ids.every((i) => /^\d{3}$/.test(i)), 'ids are three digits');
+ok(!slugs.some((s) => ids.includes(s)), 'no slug collides with a number link');
+ok(cats.every((c) => ['prompts', 'checklists', 'guides', 'templates', 'workflows', 'skills'].includes(c)), 'categories are known');
+ok(related.every((r) => slugs.includes(r)), 'related materials exist');
+ok(covers.every((c) => existsSync(new URL('../public' + c, import.meta.url))), 'cover files exist');
+ok(slugs.includes('digital-map') && src.includes('/materials/digital-map.pdf'), 'Digital Map is kept at its old link');
+ok(existsSync(new URL('../public/materials/digital-map.pdf', import.meta.url)), 'Digital Map PDF exists');
+const p001 = readFileSync(new URL('../src/data/materials/001-motion-design.md', import.meta.url), 'utf8');
+ok(p001.length > 2000 && p001.includes('Remotion') && !/\/Users\//.test(p001), 'prompt 001 is complete and has no personal paths');
+console.log(`freeMaterials: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
